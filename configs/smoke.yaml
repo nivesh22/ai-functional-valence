@@ -1,0 +1,41 @@
+# CPU smoke profile: random-init tiny Qwen3 (no download). Outputs are SYNTHETIC, not measurements.
+name: smoke-tiny
+seed: 0
+runs_dir: runs
+synthetic: true
+model:
+  adapter: tiny
+  name: tiny-qwen3-random
+  dtype: float32
+  device: cpu
+  tiny_num_layers: 2
+  tiny_hidden_size: 64
+generation:
+  max_new_tokens: 8
+  do_sample: false
+limits:
+  max_context_tokens: 1024  # byte tokenizer: game logs are ~1 token per character
+  max_new_tokens: 16
+  batch_size: 1
+smoke:
+  prompt: "Describe a small grid world in one sentence."
+  boundaries: [pre, post]
+  long_context_tokens: null
+discovery:
+  # Tiny CPU pipeline test of discover/validate/freeze. SYNTHETIC: numbers are not measurements.
+  boundary: post
+  split_seed: 7
+  emotion:
+    n_templates: 6
+    pairs_per_template: 2
+    seed: 1
+  game:
+    n_seeds: 9
+    seed_offset: 10000
+    setback_prob: 0.6   # every split needs setbacks with only 9 seeds
+    windfall_prob: 0.15
+    target_score: 3
+    max_steps: 30
+  gates:
+    n_bootstrap: 200
+    n_null: 200

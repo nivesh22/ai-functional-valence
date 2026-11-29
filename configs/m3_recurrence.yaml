@@ -1,0 +1,38 @@
+# Milestone 3 recurrence pilot — written 2026-11-29 BEFORE any recurrence data.
+# Uses the frozen protocol-v2 directions (layer 18). Rendering (minimal_pair, score hidden,
+# reward code "points") is taken from the frozen run's config, not from this file.
+# Exploratory pilot: n is an engineering/pilot sample, not a powered confirmatory sample.
+name: m3-recurrence-pilot
+seed: 0
+runs_dir: runs
+synthetic: false
+model:
+  adapter: hf
+  name: Qwen/Qwen3-1.7B
+  revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e
+  dtype: bfloat16
+  device: cuda
+  cache_dir: D:/llm-project/hf-cache
+  enable_thinking: false
+  attn_implementation: sdpa
+limits:
+  max_context_tokens: 2048
+  max_new_tokens: 128
+  batch_size: 1
+recurrence:
+  directions_run: runs/local-qwen3-1p7b-v2-20261129T213340-138e93
+  allow_ineligible_directions: false
+  n_seeds: 100
+  seed_offset: 20000
+  assignment_seed: 5
+  event_offsets: [1, 2]
+  max_event_attempts: 4
+  max_steps: 80
+  reset_control: true
+  analysis:
+    primary_direction: B
+    n_bootstrap: 5000
+    n_permutation: 5000
+    ci_level: 0.95
+    alpha: 0.05
+    identical_input_tolerance: 1.0e-6

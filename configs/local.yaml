@@ -1,0 +1,47 @@
+# Local GPU profile: RTX 4060 Laptop (8 GB VRAM), 16 GB RAM.
+name: local-qwen3-1p7b
+seed: 0
+runs_dir: runs
+synthetic: false
+model:
+  adapter: hf
+  name: Qwen/Qwen3-1.7B
+  revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e  # verified 2026-11-29; license Apache-2.0
+  dtype: bfloat16
+  device: cuda
+  cache_dir: D:/llm-project/hf-cache
+  enable_thinking: false
+  attn_implementation: sdpa
+generation:
+  max_new_tokens: 32
+  do_sample: false
+limits:
+  max_context_tokens: 2048
+  max_new_tokens: 128
+  batch_size: 1
+smoke:
+  prompt: "Describe a small grid world in one sentence."
+  boundaries: [pre, post]
+  long_context_tokens: 1900
+discovery:
+  boundary: post
+  split_seed: 7
+  emotion:
+    n_templates: 30
+    pairs_per_template: 8
+    seed: 1
+  game:
+    n_seeds: 200          # raised from 60 before any activations: 60 seeds gave only 38 setbacks
+    seed_offset: 10000
+    setback_prob: 0.5     # raised from 0.35 for the same reason (sample size, pre-data)
+    windfall_prob: 0.15
+    target_score: 3
+    max_steps: 60
+  gates:
+    min_auroc_ci_low: 0.6
+    max_null_quantile: 0.95
+    n_bootstrap: 2000
+    n_null: 1000
+    ci_level: 0.95
+    min_cosine_h1: 0.1
+    require_beat_confounds: true

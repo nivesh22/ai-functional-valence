@@ -1,0 +1,16 @@
+# Research profile placeholder. Populated after Milestone 1 benchmarks; do not use for runs yet.
+name: research-qwen3-1p7b
+seed: 0
+runs_dir: runs
+synthetic: false
+model:
+  adapter: hf
+  name: Qwen/Qwen3-1.7B
+  revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e
+  dtype: bfloat16
+  device: cuda
+  cache_dir: D:/llm-project/hf-cache
+limits:
+  max_context_tokens: 2048
+  max_new_tokens: 128
+  batch_size: 1
