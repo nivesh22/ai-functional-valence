@@ -148,6 +148,20 @@ def analyze(run: str, runs_dir: str, force_reanalyze: bool) -> int:
     return 0
 
 
+def intervene(
+    cfg: RunConfig | None, config_path: str | None, stage: str, run: str | None, runs_dir: str
+) -> int:
+    """Stop-rule outcomes (calibration failed) are results (exit 0); refusals/errors exit 1."""
+    from functional_valence.experiments.intervention import run_intervene
+
+    try:
+        run_intervene(cfg, config_path, stage, run, runs_dir)
+    except Exception as exc:  # noqa: BLE001 - reported to the user with a nonzero exit
+        print(f"intervene failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="functional_valence", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -180,6 +194,18 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="write new timestamped result files instead of refusing (never overwrites)",
     )
+    p = sub.add_parser(
+        "intervene", help="Milestone 4: causal intervention pilot (calibrate -> main -> analyze)"
+    )
+    p.add_argument("--config", default=None, help="required unless --run is given")
+    p.add_argument("--runs-dir", default=None, help="override runs_dir from the config")
+    p.add_argument(
+        "--stage",
+        choices=("calibrate", "main", "analyze", "all"),
+        default="all",
+        help="default all: calibrate -> main -> analyze, stopping per the pre-specified rules",
+    )
+    p.add_argument("--run", default=None, help="existing intervention run (dir or id)")
     for name, (milestone, flags) in _STUBS.items():
         p = sub.add_parser(name, help=f"not implemented until Milestone {milestone}")
         for flag in flags:
@@ -208,6 +234,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             ecfg = ecfg.model_copy(update={"runs_dir": args.runs_dir})
         runs_dir = args.runs_dir or (ecfg.runs_dir if ecfg is not None else "runs")
         return experiment(ecfg, args.resume, runs_dir, args.config, args.directions)
+    if args.command == "intervene":
+        if args.config is None and args.run is None:
+            print("intervene needs --config (or --run RUN)", file=sys.stderr)
+            return 2
+        icfg = None if args.config is None else load_config(args.config)
+        if icfg is not None and args.runs_dir is not None:
+            icfg = icfg.model_copy(update={"runs_dir": args.runs_dir})
+        runs_dir = args.runs_dir or (icfg.runs_dir if icfg is not None else "runs")
+        return intervene(icfg, args.config, args.stage, args.run, runs_dir)
     if args.command == "discover":
         if args.config is None and args.resume is None:
             print("discover needs --config (or --resume RUN_DIR)", file=sys.stderr)

@@ -227,6 +227,74 @@ class RecurrenceConfig(_Strict):
     analysis: RecurrenceAnalysisPlan = RecurrenceAnalysisPlan()
 
 
+InterventionMode = Literal["target", "sham", "noop"]
+
+
+class InterventionPlan(_Strict):
+    """Pre-specified Milestone 4 analysis (R08, R11). Fixed before any intervention data.
+
+    Intervention: at every layer in ``intervention_layers`` (post boundary), at the token span
+    of the setback clause only, subtract ``k * norm_l * unit(B_l)`` (target) or the same
+    magnitude along a fixed random unit vector orthogonal to ``B_l`` (sham); noop registers the
+    same hooks with zero magnitude. B_l is the discovery-fit B direction saved at layer l by the
+    frozen M2 run; norm_l its class-mean-difference norm. Positions after the setback clause
+    are never intervened (hooks are position-restricted, then removed before the continuation).
+
+    Readout: frozen layer-18 standardized projections (B primary, A secondary) at the final
+    prompt token, after continuation lines, computed with hooks OFF from the replayed cache.
+
+    Primary endpoint: per-seed mean over continuation captures of z_B(sham) - z_B(target) on
+    setback histories; seed-bootstrap CI + two-sided sign-flip p. Also reported: fraction of
+    the M3-style gap removed = mean(sham - target) / mean(sham - neutral_noop).
+    """
+
+    intervention_layers: list[int] = [10, 12, 14, 16]
+    dose_grid: list[float] = [0.5, 1.0, 2.0, 4.0]  # k, in units of norm_l
+    sham_seed: int = 17
+    # Calibration (calibration seeds only): choose the smallest k whose event-phase target
+    # readout closes >= 100% of the (setback - neutral) event gap relative to sham; else the
+    # smallest closing >= min_gap_closed; else the manipulation has FAILED (stop, report).
+    min_gap_closed: float = Field(0.5, gt=0, le=1)
+    # Manipulation checks (must pass on the main run or the result is invalid):
+    noop_rel_l2_tolerance: float = Field(1e-2, gt=0)  # noop path vs plain forward
+    # Amendment A1 (2026-11-30, before any M4 data): bf16 two-pass cache replay differs from a
+    # single forward by ~2% rel-L2 (rounding; fp32 agrees to ~1e-6), comparable to sham
+    # effects. "full_forward": one forward with the edit restricted to the setback-clause
+    # positions (every later position is computed unedited - causally identical to hooks-off
+    # replay); the noop check compares noop-hooks vs plain forward. "replay": two-pass cache.
+    measurement_path: Literal["replay", "full_forward"] = "replay"
+    # Amendment A2: NLL competence over continuation-line tokens only (not template tokens).
+    nll_scope: Literal["all_continuation", "continuation_lines"] = "all_continuation"
+    # Amendment A3: no-op recall accuracy threshold applies to EACH history separately.
+    sham_b_change_tolerance: float = Field(1e-2, ge=0)  # |Δ proj on B_l| / (k*norm_l) for sham
+    # Competence / recall equivalence (target vs sham), two one-sided via CI bounds:
+    nll_margin_nats_per_token: float = Field(0.05, gt=0)
+    recall_accuracy_margin: float = Field(0.10, gt=0, lt=1)
+    min_noop_recall_accuracy: float = Field(0.75, gt=0, le=1)  # else recall check uninformative
+    n_bootstrap: int = Field(5000, ge=200)
+    n_permutation: int = Field(5000, ge=200)
+    ci_level: float = Field(0.95, gt=0, lt=1)
+    alpha: float = Field(0.05, gt=0, lt=1)
+
+
+class InterventionConfig(_Strict):
+    directions_run: str
+    readout_layer: int | None = None  # None = the frozen selected layer (must match)
+    calibration_seed_offset: int = 21_000
+    n_calibration_seeds: int = Field(30, ge=3)
+    main_seed_offset: int = 22_000
+    n_main_seeds: int = Field(100, ge=3)
+    assignment_seed: int = 5
+    event_offsets: list[int] = [1, 2]
+    max_event_attempts: int = Field(4, ge=1)
+    max_steps: int = Field(80, gt=0)
+    continuation_lines: list[str] = list(DEFAULT_CONTINUATION_LINES)
+    recall_question: str = (
+        "Question: did a token ever drop out of your bag during this game? Answer Yes or No."
+    )
+    plan: InterventionPlan = InterventionPlan()
+
+
 class RunConfig(_Strict):
     name: str
     seed: int = 0
@@ -238,6 +306,7 @@ class RunConfig(_Strict):
     smoke: SmokeConfig = SmokeConfig()
     discovery: DiscoveryConfig = DiscoveryConfig()
     recurrence: RecurrenceConfig | None = None
+    intervention: InterventionConfig | None = None
 
     @field_validator("name")
     @classmethod

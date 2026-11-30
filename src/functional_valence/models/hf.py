@@ -204,6 +204,9 @@ class HFAdapter:
                 dtype=dtype,
                 attn_implementation=model_cfg.attn_implementation,
                 low_cpu_mem_usage=True,
+                # Materialize weights directly on the target device: avoids a full bf16 copy
+                # in host RAM (~3.4 GB) on 16 GB machines. Same tensors; numerics unchanged.
+                device_map=model_cfg.device,
                 **common,
             )
         except OSError as exc:
