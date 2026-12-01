@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
-import { authorName, site, siteLinks } from "../content/site";
+import { site, siteLinks } from "../content/site";
 import { METHODS_REFS, RELATED_REFS, type Ref } from "../content/references";
 import type { Bundle } from "../lib/bundle";
 import { exploreHref, sectionHref } from "../lib/route";
-import { deg, fixed, monthYear, pct, sci, shortModel, signed, storyNumbers, thousands, type StoryNumbers } from "../lib/story";
+import { deg, fixed, monthYear, pct, sci, signed, storyNumbers, thousands, type StoryNumbers } from "../lib/story";
 import type { VerifyResult } from "../lib/verify";
 import { AngleFigure, AurocFigure, DoseFigure, TrajectoryFigure } from "./charts";
 import { EraserDiagram, PipelineDiagram, StoredVsReread, ToyProjection } from "./diagrams";
 import { GameReplay } from "./GameReplay";
+import { Hook } from "./hook/Hook";
 import { ExtLink, Expander, Icon, SectionHead, Term, type IconName } from "./primitives";
 
 export interface VerifyState {
@@ -24,11 +25,11 @@ export function Story({ bundle, verify }: { bundle: Bundle; verify: VerifyState 
   const nums = storyNumbers(bundle);
   return (
     <article className="story">
-      <Hero nums={nums} bundleDir={bundle.manifest.name} />
+      <Hook date={monthYear(nums.createdAt)} />
       <Why />
       <Method nums={nums} />
       <GameSection bundle={bundle} nums={nums} />
-      <Findings bundle={bundle} nums={nums} />
+      <Findings bundle={bundle} nums={nums} bundleDir={bundle.manifest.name} />
       <Rigour nums={nums} verify={verify} />
       <Related />
       <Next />
@@ -37,22 +38,17 @@ export function Story({ bundle, verify }: { bundle: Bundle; verify: VerifyState 
   );
 }
 
-// ---- 1. Hero ----------------------------------------------------------------------------------
+// ---- 1. Hero: the opening hook (see ./hook) --------------------------------------------------
 
-function Hero({ nums, bundleDir }: { nums: StoryNumbers; bundleDir: string }) {
-  const model = shortModel(nums.model);
-  const date = monthYear(nums.createdAt);
+// ---- 5a. The three answers (top of Findings; the old hero cards) -----------------------------
+
+function Answers({ nums, bundleDir }: { nums: StoryNumbers; bundleDir: string }) {
   return (
-    <section id="question" className="hero" aria-labelledby="question-h">
+    <div id="answers" className="answers" role="region" aria-labelledby="answers-h">
       <div className="prose">
-        <div className="kicker">AI interpretability · pre-registered pilot</div>
-        <h1 id="question-h" className="hero-title">
-          Does an AI carry a setback forward?
-        </h1>
-        <p className="dek">
-          I looked inside a small open language model{model ? ` (${model})` : ""} to find the internal signal for “that went badly”, checked whether it
-          shares anything with emotional language, measured whether it lingers after the task is done, and tried to switch it off.
-        </p>
+        <h3 id="answers-h" className="answers-title">
+          <span className="answers-kicker">Short on time?</span> The three answers
+        </h3>
       </div>
       <div className="cards3 wide" role="list" aria-label="Three findings">
         <FindingCard
@@ -95,17 +91,11 @@ function Hero({ nums, bundleDir }: { nums: StoryNumbers; bundleDir: string }) {
           <Icon name="check" />
           <span>{NO_FEELINGS_CLAIM}</span>
         </p>
-        <p className="byline">
-          <span>By {authorName()}</span>
-          {date && <span>{date}</span>}
-          <span>Read time ~5 min</span>
-          {site.repoUrl && <ExtLink href={site.repoUrl}>Code</ExtLink>}
-          {site.reportUrl && <ExtLink href={site.reportUrl}>Technical report</ExtLink>}
-          <a href={exploreHref("overview", null)}>Explore the data</a>
+        <p className="muted small">
+          All numbers on this page are read live from the verified results bundle “{bundleDir}”. <a href={exploreHref("overview", null)}>Explore the data</a>
         </p>
-        <p className="muted small">All numbers on this page are read live from the verified results bundle “{bundleDir}”.</p>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -114,7 +104,7 @@ function FindingCard(props: { n: string; title: string; big: string | null; bigS
     <div className={`finding-card tone-${props.tone}`} role="listitem">
       <div className="finding-n">Finding {props.n}</div>
       {props.big !== null && (
-        <div className="finding-big" data-testid={`hero-big-${props.n}`}>
+        <div className="finding-big" data-testid={`answer-big-${props.n}`}>
           {props.big}
           {props.bigSuffix && <span className="finding-big-suffix">{props.bigSuffix}</span>}
         </div>
@@ -351,7 +341,7 @@ const yesNo = (v: boolean) => (
   </span>
 );
 
-function Findings({ bundle, nums }: { bundle: Bundle; nums: StoryNumbers }) {
+function Findings({ bundle, nums, bundleDir }: { bundle: Bundle; nums: StoryNumbers; bundleDir: string }) {
   const r = bundle.recurrence ?? {};
   const prim = nums.primary;
   const dirRun = (stage: string) => nums.runIds.find((x) => x.stage === stage)?.runId ?? null;
@@ -365,6 +355,9 @@ function Findings({ bundle, nums }: { bundle: Bundle; nums: StoryNumbers }) {
     <section id="findings" className="section" aria-labelledby="findings-h">
       <div className="prose">
         <SectionHead id="findings" num="04" kicker="Findings" title="Three experiments, three honest answers" />
+      </div>
+      <Answers nums={nums} bundleDir={bundleDir} />
+      <div className="prose">
         <p>Each experiment follows the same pattern: the question, what I did, one figure, and the answer in plain English. Caveats and statistics are one click away.</p>
       </div>
 

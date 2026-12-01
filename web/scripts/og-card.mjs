@@ -1,59 +1,72 @@
 #!/usr/bin/env node
-// Writes a 1200x630 typographic Open Graph card (HTML) whose numbers are read from the pilot
-// results bundle. Render it to public/og-image.png with any headless browser, e.g.:
+// Writes the 1200x630 Open Graph card (HTML) for the opening hook: the headline, the dek and the
+// two twins. It deliberately shows no result numbers (the hero is a hook, not a summary).
+// Render it to public/og-image.png with any headless browser, e.g.:
 //
 //   node scripts/og-card.mjs /tmp/og.html
 //   msedge --headless=new --disable-gpu --hide-scrollbars --window-size=1200,630 \
 //          --screenshot=public/og-image.png file:///tmp/og.html
 //
-// The PNG is committed; this script only exists so the card can be regenerated from data.
+// The PNG is committed; this script only exists so the card can be regenerated.
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const pilot = path.resolve(here, "..", "..", "results", "pilot");
 const out = process.argv[2] ?? path.join(here, "..", "og-card.html");
-const json = (rel) => JSON.parse(fs.readFileSync(path.join(pilot, rel), "utf8"));
 
-const disc = json("discovery/summary.json");
-const rec = json("recurrence/summary.json");
-const iv = json("intervention/summary.json");
-const gaps = fs
-  .readFileSync(path.join(pilot, "intervention", "dose.csv"), "utf8")
-  .trim()
-  .split(/\r?\n/)
-  .slice(1)
-  .map((l) => Number(l.split(",")[1]));
+// colours mirror src/theme.ts (dark palette) and the hook's background
+const BG = "#0a0a0b";
+const INK = "#ecebe8";
+const INK2 = "#b4b3ae";
+const INK3 = "#8d8c88";
+const WARM = "#e76624";
+const COOL = "#338ced";
 
-const angle = `${Math.round((Math.acos(disc.h1.cosine) * 180) / Math.PI)}°`;
-const d = `+${rec.primary[rec.primary_direction].mean_d.toFixed(2)}`;
-const gap = `${Math.round(Math.max(...gaps) * 100)}%`;
-const bar = `${Math.round(iv.min_gap_closed * 100)}%`;
+/** a faceless front-view stick figure standing on (x, y), height 150 */
+const figure = (x, y) => `
+  <g transform="translate(${x} ${y})" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-11 0 L-6 -66 M11 0 L6 -66" />
+    <path d="M0 -64 L0 -118" />
+    <path d="M-5 -112 L-15 -84 L-18 -60 M5 -112 L15 -84 L18 -60" />
+    <circle cx="0" cy="-134" r="15" fill="${BG}" />
+    <rect x="-26" y="-70" width="13" height="12" rx="4" fill="${BG}" stroke-width="3.2" />
+  </g>`;
+
+const column = (x, y, vals) =>
+  vals
+    .map((v, i) => `<text x="${x}" y="${y - i * 19}" text-anchor="middle" fill="${INK}" opacity="${(0.8 - i * 0.1).toFixed(2)}">${v}</text>`)
+    .join("");
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
-*{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;background:#fbfaf7;color:#1a1a1a}
-body{padding:64px 72px;font-family:system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
-.k{font-size:20px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5f5f5b}
-h1{font-family:Charter,"Iowan Old Style",Cambria,Georgia,serif;font-size:76px;line-height:1.03;margin:18px 0 0;letter-spacing:-.015em;max-width:900px}
-.row{display:flex;gap:28px;margin-top:auto}
-.c{flex:1;border-top:4px solid #1a1a1a;padding-top:16px}
-.n{font-family:Charter,"Iowan Old Style",Cambria,Georgia,serif;font-size:58px;font-weight:700;line-height:1}
-.n small{font-size:24px;color:#5f5f5b;font-weight:600}
-.t{font-size:21px;margin-top:10px;color:#1a1a1a;line-height:1.3}
-.f{font-size:17px;color:#5f5f5b;margin-top:26px}
-.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+*{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;background:${BG};color:${INK}}
+body{padding:64px 72px;font-family:system-ui,"Segoe UI",Roboto,sans-serif;display:flex;gap:40px;align-items:center}
+.l{flex:1}
+.k{font-size:18px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:${INK3}}
+h1{font-family:Charter,"Iowan Old Style",Cambria,Georgia,serif;font-size:72px;line-height:1.02;margin:18px 0 24px;letter-spacing:-.02em}
+p{font-family:Charter,"Iowan Old Style",Cambria,Georgia,serif;font-size:27px;line-height:1.42;margin:0;color:${INK};max-width:620px}
+.s{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:17px;letter-spacing:.05em;color:${INK2};margin-top:26px}
+svg text{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:15px}
+.lab{font-family:system-ui,"Segoe UI",sans-serif;font-size:19px;font-weight:600}
 </style></head><body>
-<div class="k"><span class="dot" style="background:#d4561c"></span><span class="dot" style="background:#2370cd"></span> Interpretability · pre-registered pilot · Qwen3-1.7B</div>
-<h1>Does an AI carry a setback forward?</h1>
-<div class="row">
-<div class="c"><div class="n">${angle}</div><div class="t">Game setbacks and sad stories: almost unrelated directions</div></div>
-<div class="c"><div class="n">${d}</div><div class="t">Signal lingers after the goal, probably from re-reading the log</div></div>
-<div class="c"><div class="n">${gap} <small>/ ${bar} needed</small></div><div class="t">Erasing it fell short of the bar, so no causal claim</div></div>
+<div class="l">
+<div class="k">AI interpretability · pre-registered pilot</div>
+<h1>Same ending, different journey.</h1>
+<p>Two AI game runs finish with the same score, but only one hit a setback on the way. Is there any trace of it left inside the model?</p>
 </div>
-<div class="f">Measures patterns of numbers inside a model. No claim that it has any experience.</div>
+<svg width="330" height="470" viewBox="0 0 330 470" aria-hidden="true">
+  ${column(85, 200, ["−0.71", "+1.06", "−1.42", "+0.19", "−0.93", "+1.64", "−0.27"])}
+  ${column(245, 200, ["+0.64", "−1.18", "+0.31", "−0.82", "+1.47", "−0.09", "+0.92"])}
+  ${figure(85, 372)}
+  ${figure(245, 372)}
+  <text class="lab" x="85" y="410" text-anchor="middle" fill="${INK}">with a setback</text>
+  <line x1="18" x2="152" y1="420" y2="420" stroke="${WARM}" stroke-width="3.5" stroke-linecap="round" />
+  <text class="lab" x="245" y="410" text-anchor="middle" fill="${INK}">without</text>
+  <line x1="208" x2="282" y1="420" y2="420" stroke="${COOL}" stroke-width="3.5" stroke-linecap="round" />
+  <text x="165" y="462" text-anchor="middle" fill="${INK2}" style="font-size:16px;letter-spacing:.05em">Same score. Same ending.</text>
+</svg>
 </body></html>`;
 
 fs.writeFileSync(out, html);
-console.log(`wrote ${out} (angle ${angle}, d ${d}, gap ${gap} / ${bar})`);
+console.log(`wrote ${out}`);

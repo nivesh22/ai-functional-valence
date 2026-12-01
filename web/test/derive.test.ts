@@ -64,6 +64,10 @@ describe("routing and index", () => {
     expect(exploreHref("downloads", "a b")).toBe("#/explore/downloads?bundle=a%20b");
     expect(sectionHref("rigour")).toBe("#/?s=rigour");
     expect(parseHash("#/?s=exp2")).toEqual({ page: "story", section: "exp2" });
+    expect(parseHash("#/?s=answers")).toEqual({ page: "story", section: "answers" });
+    expect(parseHash("#/?hook=5.4")).toEqual({ page: "story", section: null, hook: 5.4 });
+    expect(parseHash("#/?s=findings&hook=13")).toEqual({ page: "story", section: "findings", hook: 13 });
+    expect(parseHash("#/?hook=abc")).toEqual({ page: "story", section: null });
   });
 
   it("defaults to the non-synthetic bundle and encodes file URLs", () => {
