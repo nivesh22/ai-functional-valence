@@ -26,7 +26,7 @@ Exploratory pilot complete (Milestones 0–4 and 6) on Qwen3-1.7B with an RTX 40
 | M4 intervention | `manipulation_failed`: at most 25% of the gap closed (≥ 50% was required). Main study not run, no causal claim |
 | M5 self-regulation | Not run (gated on M4) |
 
-Dashboard: `uv sync --extra cpu --extra dashboard && uv run streamlit run dashboard/app.py` opens the published bundle in [`results/pilot`](results/pilot). Bundles marked synthetic are labelled as such.
+Dashboard: a static React site in [`web/`](web) (`cd web && npm ci && npm run dev`) shows the published bundle in [`results/pilot`](results/pilot) and checks every file's sha256 in the browser. It deploys to Vercel as a static site (see [web/README.md](web/README.md)). Bundles marked synthetic are labelled as such.
 
 ## Install
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.11 (uv fetches it automatically via `.python-version`).

@@ -4,7 +4,7 @@ There are three levels, from cheapest to most expensive. None of them needs paid
 
 | Level | Needs | Time | What you get |
 |---|---|---|---|
-| 1. Browse the published results | any machine | minutes | The dashboard on the committed `results/pilot` bundle (real data) and `results/synthetic-demo` (labelled synthetic) |
+| 1. Browse the published results | Node.js ≥ 20 | minutes | The React dashboard on the committed `results/pilot` bundle (real data) and `results/synthetic-demo` (labelled synthetic) |
 | 2. CPU check | any machine | ~5 min | Full unit suite, plus a synthetic smoke run with a tiny random model, exported to a bundle |
 | 3. GPU pilot | NVIDIA GPU ≥ 8 GB, ~10 GB disk | ~1–2 h | Re-runs M1–M4 on Qwen3-1.7B and exports your own bundle |
 
@@ -12,15 +12,16 @@ Install [uv](https://docs.astral.sh/uv/) first. uv fetches Python 3.11 automatic
 
 ## 1. Browse the published results
 ```sh
-uv sync --extra cpu --extra dashboard
-uv run streamlit run dashboard/app.py          # opens http://localhost:8501
+cd web
+npm ci
+npm run dev        # opens http://localhost:5173; `npm run build` writes a static site to web/dist
 ```
-- **Choosing a bundle:** pick one in the sidebar. `results/pilot` holds derived tables from the real Qwen3-1.7B pilot runs. `results/synthetic-demo` is generated test data, and the dashboard marks it with a red SYNTHETIC banner.
-- **Verifying a bundle:** run `uv run python -c "from functional_valence.reporting.load import verify_bundle; print(verify_bundle('results/pilot'))"`. An empty list means every file matches the sha256 in its `bundle.json`.
+- **Choosing a bundle:** pick one in the header. `results/pilot` holds derived tables from the real Qwen3-1.7B pilot runs. `results/synthetic-demo` is generated test data, and the dashboard marks it with a red SYNTHETIC banner.
+- **Verifying a bundle:** the dashboard checks every file's sha256 in the browser and shows the result in the header. Or run `uv run python -c "from functional_valence.reporting.load import verify_bundle; print(verify_bundle('results/pilot'))"`. An empty list means every file matches the sha256 in its `bundle.json`.
 
 ## 2. CPU check (no GPU, no model download)
 ```sh
-uv sync --extra cpu --extra dashboard
+uv sync --extra cpu --extra figures
 uv run ruff check .
 HF_HUB_OFFLINE=1 uv run pytest -m "not gpu"
 uv run python -m functional_valence smoke --config configs/smoke.yaml      # tiny random Qwen3, synthetic
@@ -33,7 +34,7 @@ Tested on Windows 11 native, RTX 4060 Laptop 8 GB, 16 GB RAM, NVIDIA driver 621.
 
 **Set up the environment and model**
 ```sh
-uv sync --extra cu128 --extra dashboard
+uv sync --extra cu128 --extra figures
 uv run hf download Qwen/Qwen3-1.7B --revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e --cache-dir <your-cache>
 ```
 In `configs/local.yaml`, `configs/local_v2.yaml`, `configs/m3_recurrence.yaml` and `configs/m4_intervention.yaml`, set `model.cache_dir` to `<your-cache>`. Local runs are offline, so export `HF_HUB_OFFLINE=1`.

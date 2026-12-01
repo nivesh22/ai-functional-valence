@@ -16,7 +16,7 @@ jobs:
         with:
           enable-cache: true
       - name: Install (CPU torch)
-        run: uv sync --extra cpu --extra dashboard --locked
+        run: uv sync --extra cpu --extra figures --locked
       - name: Lint
         run: uv run ruff check .
       - name: Unit tests (no GPU, no downloads)
@@ -32,3 +32,21 @@ jobs:
           print(bad or "all bundles verified")
           raise SystemExit(1 if bad else 0)
           PY
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

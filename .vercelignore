@@ -1,0 +1,19 @@
+# Keep the Vercel upload small: only web/ and results/ are needed to build the static dashboard.
+runs/
+.venv/
+hf-cache/
+tests/
+notebooks/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+**/__pycache__/
+web/node_modules/
+web/dist/
+web/public/bundles/
+*.safetensors
+*.bin
+*.pt
+*.npz
+.env
+.env.*

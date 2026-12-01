@@ -6,7 +6,7 @@ All numbers below come from local runs on an RTX 4060 Laptop GPU (8 GB):
 - Model: `Qwen/Qwen3-1.7B` at revision `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`, bf16, `enable_thinking=False`.
 - Software: torch 2.11.0+cu128, transformers 4.57.6.
 
-The derived tables and figures are published in [`results/pilot/`](../results/pilot). Browse them with the dashboard (`streamlit run dashboard/app.py`). Each section names its source run ID; the run directories themselves stay local and are gitignored.
+The derived tables and figures are published in [`results/pilot/`](../results/pilot). Browse them with the static React dashboard in [`web/`](../web). Each section names its source run ID; the run directories themselves stay local and are gitignored.
 
 ## 1. Question
 The question has two parts:
