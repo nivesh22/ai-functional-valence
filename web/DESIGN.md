@@ -152,3 +152,53 @@ The existing views, restyled to the editorial theme, with a one-line plain-Engli
 - Performance: no new heavy dependencies, gzip JS ideally under 150 kB. Load the bundle once and share it across story and appendix.
 - SEO and sharing: `<title>`, meta description, Open Graph tags, and a static `og-image.png` rendered from real data (e.g. the trajectory figure) or a typographic card.
 - Content integrity: a unit test asserts that each story number is read from the bundle (e.g. render the story with the pilot bundle and check the hero shows the values computed from `recurrence/summary.json` and `intervention/dose.csv`).
+
+---
+
+## Revision 2: opening hook (replaces the §1 hero)
+The reader's feedback was that the old hero gave the answers away before anyone cared, and that "carry a setback forward" was opaque. The new hero is a **hook, not a summary**: a short, well-crafted animation on black that sets up the question and stops before the answer.
+
+### Concept: "Twins: same ending"
+A faceless stick figure plays the game; a twin plays it without the setback; both finish equal; then we ask whether anything is different *inside*. This mirrors the real experimental design (matched setback and neutral games with the same final score). It is a metaphor: in the experiment a language model reads the game's text log. The Game section later says so.
+
+### Copy
+- Kicker: "AI interpretability · pre-registered pilot"
+- H1: **"Same ending, different journey."**
+- Dek: "Two AI game runs finish with the same score, but only one hit a setback on the way. Is there any trace of it left inside the model?"
+- Supporting line: "I opened up a small open-source language model and measured the numbers inside it to find out."
+- Call to action: "Scroll to look inside ↓"
+- Secondary links: "Short on time? Skip to the answers" (goes to the findings summary), "Replay", and the byline (name · date · read time · Code · Report).
+- **No result numbers in the hero.** The three finding cards move to the top of the Findings section as "Short on time? The three answers", unchanged otherwise.
+
+### Storyboard (about 12 s; plays once per session)
+Background is near-black (#0a0a0b); line art and text are off-white. Accents: setback = the site's warm orange, no setback = the site's cool blue. Ease everything: no linear motion except the falling token's gravity.
+
+| Time | Beat |
+|---|---|
+| 0.0–1.2 s | Black. A faint 6×6 grid draws itself in (stroke draw-on, staggered). A mono caption types in at the lower left: "A tiny game: collect three tokens." |
+| 1.2–5.0 s | A stick figure enters and walks cell to cell along a fixed route. It collects token 1, which glides into a small bag at its hip with a soft glow pulse; the counter at top-right reads "1/3". It then collects token 2 ("2/3"). |
+| 5.0–6.6 s | **Setback.** A token slips out of the bag, falls with gravity, gives one small bounce and rolls into a neighbouring cell. The counter ticks back to "1/3" in warm orange, and the caption reads "A token drops out of the bag." The figure stops for 0.4 s (no facial or body emotion, just a stop), turns, walks back and re-collects it ("2/3"). |
+| 6.6–8.4 s | It collects the third token ("3/3") and reaches the goal cell, which is outlined. Caption: "Goal reached. Final score: 3." |
+| 8.4–10.0 s | Split. The first run slides left and is labelled "with a setback", with a warm underline. A twin fades in on the right, labelled "without", with a cool underline, and replays the same route at about 2× speed with no slip, ending "3/3". |
+| 10.0–12.0 s | The grids dissolve. Both figures stand still side by side. Above each head a thin column of monospaced numbers rises and flickers; the digits change deterministically and look alike at a glance. The line "Same score. Same ending." fades in, then the hero copy reveals (kicker, H1, dek, supporting line, call to action). The call-to-action arrow gently bobs. |
+| After | It holds the final frame. The number columns keep a very slow flicker, which pauses when the hero is offscreen or the tab is hidden. |
+
+### Craft requirements (it must not feel like a template or "AI slop")
+- **Walk cycle:** real procedural kinematics. Leg swing, knee bend, counter-swinging arms, a subtle head bob, and step cadence tied to travel distance so the feet don't slide. Include turn-around and idle poses.
+- **Line art:** one consistent stroke weight with round caps and joins, crisp at any DPI (SVG). Proportions are tuned by eye, not default primitives.
+- **Timing:** anticipation and settle on starts and stops; the token pickup has a short squash/glow. The fall uses gravity and one damped bounce.
+- **Engine:** a deterministic timeline function `state(t)`. All motion is derived from `t`, with no accumulated drift, driven by `requestAnimationFrame`. **No new dependencies** (CSP is `default-src 'self'`).
+- **Controls:**
+  - a "Skip intro" button, top-right, also triggered by Esc;
+  - Replay;
+  - after the first play, return visits in the same session (sessionStorage) show the final frame with Replay available;
+  - `prefers-reduced-motion` shows the final frame statically.
+- **QA hook:** the URL parameter `#/?hook=<seconds>` freezes the hook at that time, for screenshots and tests.
+- **Layout:** full viewport height (`100svh`) and responsive. On mobile the twins stay side by side but scale down, and captions wrap cleanly.
+- **Nav:** over the hero the top bar is transparent on dark, or hidden until the reader scrolls past the hero. The transition from the black hero into the light editorial story is a clean edge or a short gradient. Dark mode stays consistent.
+- **Accessibility:**
+  - the animation is `aria-hidden`, and the hero copy is real text, readable without the animation;
+  - a visually hidden summary of the animation is provided;
+  - controls are focusable and labelled;
+  - nothing flashes more than 3 times per second.
+- **Sharing:** update `<title>`, `og:title` and `twitter:title` to "Same ending, different journey", and regenerate `og-image.png` with the new headline and dek (no result numbers).
