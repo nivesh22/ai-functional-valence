@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "finite_activations": true,
+    "hooks_noop": true
+  },
+  "device": "cpu",
+  "dtype": "float32",
+  "model_name": "demo/model",
+  "model_revision": "demo-rev",
+  "peak_allocated_mib": 0.0,
+  "peak_reserved_mib": 0.0,
+  "run_id": "demo-smoke",
+  "tokens_per_sec": null
+}

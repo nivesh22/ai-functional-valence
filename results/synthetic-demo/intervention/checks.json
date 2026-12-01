@@ -1,0 +1,14 @@
+{
+  "finite_tensors": {
+    "detail": "demo",
+    "passed": true
+  },
+  "noop_equivalence": {
+    "detail": "demo",
+    "passed": true
+  },
+  "sham_norm_matched": {
+    "detail": "demo",
+    "passed": false
+  }
+}

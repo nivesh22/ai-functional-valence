@@ -55,7 +55,7 @@ python -m functional_valence validate --run RUN_ID
 python -m functional_valence freeze --run RUN_ID
 python -m functional_valence experiment --config configs/local.yaml --directions ARTIFACT
 python -m functional_valence analyze --run RUN_ID
-streamlit run dashboard/app.py
+cd web && npm ci && npm run dev   # React dashboard over results/ bundles
 ```
 
 ## Dashboard

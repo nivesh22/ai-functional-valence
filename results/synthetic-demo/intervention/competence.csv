@@ -1,0 +1,7 @@
+mode,k,history,nll_per_token,recall_accuracy,n
+noop,,setback,2.3455,0.6145,8
+noop,,neutral,2.4350,0.6685,8
+sham,2.0000,setback,2.4267,0.7491,8
+sham,2.0000,neutral,2.2211,0.9367,8
+target,2.0000,setback,2.6926,0.7883,8
+target,2.0000,neutral,2.3997,0.6436,8

@@ -1,0 +1,67 @@
+{
+  "created_at": "2026-11-30T22:30:33+00:00",
+  "files": {
+    "activations/heatmap.csv": "f423ad1baf321c9dd3c65354802b27565a3d3b4982036e41dbb656477e0b449b",
+    "choices/choice_rates.csv": "a81260a66d504af141855a1a3375270d9f917ec1ad4119ca1577e0ff7b27d961",
+    "discovery/alignment.csv": "4421bff598a0c1ac423962fc5983f330a660106a9acc921b26b84289af90d1b6",
+    "discovery/layer_metrics.csv": "4a9bd892313020222bd265ccb9ab7e91d455f84f0f345ac7f584c9a5a3f7efe6",
+    "discovery/summary.json": "1a6b947233a32a5b0c3ce8858973f34b2679916e9b640b6717f09d08e5736c74",
+    "discovery/test_projections.csv": "1ff969b1a53ebbcfe3958ea3f3424195d5d5209f2e3839884edc6d6af2beee2f",
+    "figures/auroc_by_layer.png": "daf1f79d1489e729af25dec91757fb198adf37c2319337546d059523019abffb",
+    "intervention/checks.json": "a07a6f6e655736b29592d042ec31330fe52fd9b9714c4d6c2344447e2ac196a5",
+    "intervention/competence.csv": "a0881ff996ba344dea07539c19c462a3d8b0a374a098609feca06e27425f3024",
+    "intervention/dose.csv": "86f869b126345e20de4abe71cc8ca452204c49e5ba74325538b81324af6b75e4",
+    "intervention/summary.json": "9fb263ff9cb4203127186211a976d77d31e82452a007676eb0aa56c2cec646e8",
+    "recurrence/episodes.jsonl": "075764d316843dd35f880ae2fd5449f544c93a94e63a80b18b45428b718d55e0",
+    "recurrence/summary.json": "a1d54678e0dea64a55fe848985c413986e68dcfffb8b88e3dac903dc20f014c0",
+    "recurrence/trajectory.csv": "f935f768505a4c4a76e6621781fd3b1f1e0b7478066e92c26042bb218c1a734f",
+    "smoke/summary.json": "4c86a5622fa7cb5b255464b6fe5c9633b71ed997ee5cd62912ac4d959a40f940"
+  },
+  "git_commit": null,
+  "git_dirty": null,
+  "name": "synthetic-demo",
+  "notes": [
+    "Synthetic demo data generated for UI testing; not a measurement"
+  ],
+  "package_version": null,
+  "schema_version": "1.0",
+  "source_runs": [
+    {
+      "config_hash": "0000000000000000",
+      "model_name": "demo/model",
+      "model_revision": "demo-rev",
+      "run_id": "demo-smoke",
+      "stage": "smoke",
+      "status": "done",
+      "synthetic": true
+    },
+    {
+      "config_hash": "0000000000000000",
+      "model_name": "demo/model",
+      "model_revision": "demo-rev",
+      "run_id": "demo-discovery",
+      "stage": "discovery",
+      "status": "done",
+      "synthetic": true
+    },
+    {
+      "config_hash": "0000000000000000",
+      "model_name": "demo/model",
+      "model_revision": "demo-rev",
+      "run_id": "demo-recurrence",
+      "stage": "recurrence",
+      "status": "done",
+      "synthetic": true
+    },
+    {
+      "config_hash": "0000000000000000",
+      "model_name": "demo/model",
+      "model_revision": "demo-rev",
+      "run_id": "demo-intervention",
+      "stage": "intervention",
+      "status": "done",
+      "synthetic": true
+    }
+  ],
+  "synthetic": true
+}

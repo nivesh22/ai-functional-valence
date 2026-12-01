@@ -1,0 +1,55 @@
+# Protocol v2 — written 2026-11-29 BEFORE collecting any v2 activations.
+# Motivation (from the failed v1 run local-qwen3-1p7b-20261129T210910-b4858e, kept on record):
+#   1. v1 refit-shuffle null saturated at AUROC 1.0 (degenerate for strong paired signals).
+#   2. v1 selection rule could pick a layer failing its own gates.
+#   3. v1 stimuli were lexically easy (explicit feeling words; distinct event sentences; score shown).
+# v2 is a fresh-data replication with revised, pre-specified gates. It is exploratory, not confirmatory
+# of v1, and v1's result is not re-scored.
+name: local-qwen3-1p7b-v2
+seed: 0
+runs_dir: runs
+synthetic: false
+model:
+  adapter: hf
+  name: Qwen/Qwen3-1.7B
+  revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e  # license Apache-2.0
+  dtype: bfloat16
+  device: cuda
+  cache_dir: D:/llm-project/hf-cache
+  enable_thinking: false
+  attn_implementation: sdpa
+generation:
+  max_new_tokens: 32
+  do_sample: false
+limits:
+  max_context_tokens: 2048
+  max_new_tokens: 128
+  batch_size: 1
+discovery:
+  boundary: post
+  split_seed: 11               # fresh split seed
+  selection_rule: max_min_auroc_gated
+  emotion:
+    template_bank: v2          # fresh templates; no feeling words
+    n_templates: 36
+    pairs_per_template: 8
+    seed: 2
+  game:
+    n_seeds: 240
+    seed_offset: 30000         # fresh seeds (v1 used 10000-10199; 20000+ reserved for M3)
+    setback_prob: 0.5
+    windfall_prob: 0.15
+    target_score: 3
+    max_steps: 60
+    render_style: minimal_pair
+    show_score: false
+  gates:
+    min_auroc_ci_low: 0.6
+    max_null_quantile: 0.95
+    n_bootstrap: 2000
+    n_null: 1000
+    ci_level: 0.95
+    min_cosine_h1: 0.1
+    require_beat_confounds: true
+    direction_null: eval_permutation_p
+    alpha: 0.05

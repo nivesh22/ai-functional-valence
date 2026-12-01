@@ -1,0 +1,139 @@
+{
+  "calibration_noop_rel_l2_max": {
+    "detail": {
+      "max": 0.0,
+      "n": 23,
+      "note": "descriptive, calibration seeds; the pre-specified manipulation checks apply to main seeds",
+      "tolerance": 0.01
+    },
+    "passed": true
+  },
+  "calibration_sham_b_ratio_max": {
+    "detail": {
+      "max": 0.00674293810333349,
+      "n": 368,
+      "note": "descriptive, calibration seeds; the pre-specified manipulation checks apply to main seeds",
+      "tolerance": 0.01
+    },
+    "passed": true
+  },
+  "directions_expect_current_adapter": {
+    "detail": "A/B (readout) and B_l (intervention) loaded with expect from current adapter metadata",
+    "passed": true
+  },
+  "directions_sha256_match_freeze": {
+    "detail": {
+      "A": "66f2af7a43f32b8ca6233494bd18bb48dbed7b00ca5d0b78e7daa24d06049c44",
+      "B": "0190a82303c9f17a163b0d6abfb068487533b3ef8a6e20c96deb1752ac91c753"
+    },
+    "passed": true
+  },
+  "finite_activations": {
+    "detail": "all readouts and logits finite",
+    "passed": true
+  },
+  "main_manipulation_checks": {
+    "detail": "not run (study stopped at calibration)",
+    "passed": false
+  },
+  "no_leaked_hooks": {
+    "detail": {
+      "hooks": 0
+    },
+    "passed": true
+  },
+  "no_oom": {
+    "detail": "",
+    "passed": true
+  },
+  "one_event_per_readout_calibration": {
+    "detail": {
+      "obs_rows": 2300,
+      "seeds": 23
+    },
+    "passed": true
+  },
+  "seeds_disjoint": {
+    "detail": {
+      "calibration": [
+        21000,
+        21029
+      ],
+      "main": [
+        22000,
+        22099
+      ],
+      "n_forbidden": 540,
+      "sources": [
+        {
+          "n_seeds": 240,
+          "role": "frozen_directions_run",
+          "run_id": "local-qwen3-1p7b-v2-20261129T213340-138e93",
+          "seed_offset": 30000
+        },
+        {
+          "n_seeds": 200,
+          "role": "other_m2_run",
+          "run_id": "local-qwen3-1p7b-20261129T210910-b4858e",
+          "seed_offset": 10000
+        },
+        {
+          "n_seeds": 100,
+          "role": "m3_recurrence_run",
+          "run_id": "m3-recurrence-pilot-20261129T215910-137277",
+          "seed_offset": 20000
+        }
+      ]
+    },
+    "passed": true
+  },
+  "span_located_every_setback_prompt_calibration": {
+    "detail": {
+      "n_setback_prompts": 138,
+      "needle": "A token dropped out of your bag.",
+      "span_lengths": {
+        "8": 23
+      }
+    },
+    "passed": true
+  },
+  "suffix_tails_identical_calibration": {
+    "detail": {
+      "directions_run_tail_ids": [
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "distinct_readout_tails": 1,
+      "distinct_recall_tails": 1,
+      "readout_prompts": 230,
+      "recall_prompts": 46,
+      "tail_ids": [
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ]
+    },
+    "passed": true
+  },
+  "weights_match_directions_run": {
+    "detail": {
+      "directions_run": "6cfc969c3796a538252b4ff48a6509bb3b8c235e88507014ab89ff4825a9d371",
+      "this_run": "6cfc969c3796a538252b4ff48a6509bb3b8c235e88507014ab89ff4825a9d371"
+    },
+    "passed": true
+  },
+  "weights_unchanged": {
+    "detail": {
+      "calibration": {
+        "after": "6cfc969c3796a538252b4ff48a6509bb3b8c235e88507014ab89ff4825a9d371",
+        "before": "6cfc969c3796a538252b4ff48a6509bb3b8c235e88507014ab89ff4825a9d371"
+      }
+    },
+    "passed": true
+  }
+}

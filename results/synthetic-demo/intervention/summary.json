@@ -1,0 +1,16 @@
+{
+  "caveats": [
+    "Synthetic demo values; no model was run."
+  ],
+  "decision": "demo_decision",
+  "event_gap": {
+    "ci_high": 0.5,
+    "ci_low": 0.1,
+    "value": 0.3
+  },
+  "main_run": false,
+  "min_gap_closed": 0.5,
+  "recall_informative": null,
+  "run_id": "demo-intervention",
+  "selected_k": null
+}

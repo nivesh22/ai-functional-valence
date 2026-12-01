@@ -1,0 +1,72 @@
+{
+  "amendments": [
+    "A1 (2026-11-30, before any M4 data): measurement_path = full_forward. bf16 two-pass cache replay differed from a single forward by ~2% rel-L2 in an engineering test on an M3 prompt; one forward with the edit restricted to the setback-clause positions is causally identical to hooks-off replay. Replay is retained only as an fp32 equivalence spot check.",
+    "A2: nll_scope = continuation_lines (NLL over continuation-line tokens only, not template tokens).",
+    "A3: the no-op recall accuracy threshold applies to EACH history separately (code-level rule in intervention_stats.competence_equivalence)."
+  ],
+  "causal_claim_permitted": false,
+  "caveats": [
+    "calibration stopped the study (status manipulation_failed); main not run",
+    "Main stage not run (pre-specified stop rule); manipulation checks, primary endpoint and competence equivalence are not available.",
+    "The intervention is a researcher-side edit of residual activations during teacher-forced reading of a fixed history; no claim about affect or experience.",
+    "Per-layer intervention directions at layers 10-14 failed the validation confound gate; only the layer-18 readout directions were validation-selected."
+  ],
+  "decision": "manipulation_failed",
+  "decision_interpretation": "The pre-specified manipulation did not pass: either no dose in the grid closed enough of the event-phase B readout gap on calibration seeds, or a manipulation check failed on the main run (no-op replay fidelity, sham specificity on B, or event-phase target reduction). No causal conclusion about the continuation readout is drawn in either direction; any continuation estimates shown are descriptive only.",
+  "decision_reasons": [
+    "dose status: manipulation_failed",
+    "no dose met the pre-specified gap-closing rule"
+  ],
+  "directions_run": "local-qwen3-1p7b-v2-20261129T213340-138e93",
+  "dose_status": "manipulation_failed",
+  "dose_status_text": "No dose in the pre-specified grid closed at least min_gap_closed of the event gap. The manipulation FAILED: stop, report, and make no causal claim.",
+  "equivalence": null,
+  "event_gap": {
+    "ci_high": 1.6363395429999184,
+    "ci_low": 1.339858112668977,
+    "definition": "no-op event-phase B readout gap, setback - neutral (calibration seeds)",
+    "n_seeds": 23,
+    "value": 1.4862613327423335
+  },
+  "exclusions": {
+    "calibration matched pairs built": 23,
+    "calibration seeds assigned (ITT)": 30,
+    "calibration seeds excluded at pair construction": 7
+  },
+  "main_run": false,
+  "min_gap_closed": 0.5,
+  "model": "Qwen/Qwen3-1.7B @ 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e (bfloat16, cuda), readout layer 18 post, last token",
+  "plan": {
+    "alpha": 0.05,
+    "ci_level": 0.95,
+    "dose_grid": [
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "intervention_layers": [
+      10,
+      12,
+      14,
+      16
+    ],
+    "measurement_path": "full_forward",
+    "min_gap_closed": 0.5,
+    "min_noop_recall_accuracy": 0.75,
+    "n_bootstrap": 5000,
+    "n_permutation": 5000,
+    "nll_margin_nats_per_token": 0.05,
+    "nll_scope": "continuation_lines",
+    "noop_rel_l2_tolerance": 0.01,
+    "recall_accuracy_margin": 0.1,
+    "sham_b_change_tolerance": 0.01,
+    "sham_seed": 17
+  },
+  "primary": null,
+  "reason": "Main study not run: calibration status 'manipulation_failed'. No dose in the pre-specified grid closed at least min_gap_closed of the event gap. The manipulation FAILED: stop, report, and make no causal claim.",
+  "recall_informative": null,
+  "run_id": "m4-intervention-pilot-20261130T211412-7b5e0f",
+  "selected_k": null,
+  "synthetic": false
+}

@@ -1,0 +1,52 @@
+name: cpu-tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install (CPU torch)
+        run: uv sync --extra cpu --extra figures --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Unit tests (no GPU, no downloads)
+        run: uv run pytest -m "not gpu" -q
+      - name: CPU smoke run (tiny random model, synthetic)
+        run: uv run python -m functional_valence smoke --config configs/smoke.yaml
+      - name: Published bundles verify (sha256)
+        run: |
+          uv run python - <<'PY'
+          from functional_valence.reporting.load import discover_bundles, verify_bundle
+          bad = {str(p): verify_bundle(p) for p in discover_bundles("results")}
+          bad = {k: v for k, v in bad.items() if v}
+          print(bad or "all bundles verified")
+          raise SystemExit(1 if bad else 0)
+          PY
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

@@ -1,0 +1,189 @@
+{
+  "caveats": [
+    "pilot sample size is an engineering pilot, not powered",
+    "History-text confound: setback and neutral histories differ in text (extra pickup and drop-out lines), so the continuation difference may reflect contextual re-reading of the log (contextual reconstruction), not a persisting internal state.",
+    "Every capture re-reads the whole history; this shows recurrence of a readout, not continuous affect.",
+    "Trajectory, secondary-direction (A) and length-adjusted / length-matched results are exploratory and uncorrected for multiplicity.",
+    "Directions are frozen from Milestone 2 where H1 (A-B alignment) was not supported; A and B are separate readouts."
+  ],
+  "checks": {
+    "directions_expect_current_adapter": true,
+    "directions_sha256_match_freeze": true,
+    "finite_activations": true,
+    "identical_input_controls": true,
+    "identical_input_token_ids": true,
+    "no_leaked_hooks": true,
+    "no_oom": true,
+    "no_seed_overlap_with_m2": true,
+    "one_event_per_prompt": true,
+    "standard_suffix_tail": true,
+    "suffix_tail_matches_directions_run": true,
+    "weights_match_directions_run": true,
+    "weights_unchanged": true
+  },
+  "controls_max_abs_d": 8.881784197001252e-16,
+  "controls_max_abs_d_by_phase": {
+    "baseline": 8.881784197001252e-16,
+    "reset": 2.220446049250313e-16
+  },
+  "controls_passed": true,
+  "controls_tolerance": 1e-06,
+  "decision": "recurrence_detected",
+  "decision_text": "Under the pre-specified rule the setback-minus-neutral readout difference at the neutral continuations is distinguishable from zero (CI excludes 0 and p < alpha), and identical-input controls pass. This is evidence of a recurring readout difference, not proof of a recurring state.",
+  "directions_run": "local-qwen3-1p7b-v2-20261129T213340-138e93",
+  "endpoint": "Primary endpoint (pre-specified): for direction B, the per-seed paired difference d = z_setback - z_neutral of the standardized projection, averaged over all neutral continuation captures; estimate = mean over complete seeds; 95% seed-bootstrap percentile CI (5000 resamples); two-sided sign-flip permutation p (5000 flips). Decision rule: 'recurrence_detected' iff the CI excludes 0 AND p < 0.05 AND the identical-input controls (baseline, reset) have max |d| <= 1e-06; 'invalid_controls_failed' if controls fail (regardless of effect); otherwise 'not_detected'.",
+  "exclusions": [
+    {
+      "attempts": 4,
+      "reason": "step3:forced_setback_skipped_collection;step4:forced_setback_skipped_collection;step5:event_after_completion;step6:event_after_completion",
+      "seed": 20010
+    },
+    {
+      "attempts": 4,
+      "reason": "step4:forced_setback_skipped_collection;step5:forced_setback_skipped_collection;step6:event_after_completion;step7:event_after_completion",
+      "seed": 20011
+    },
+    {
+      "attempts": 4,
+      "reason": "step5:forced_setback_skipped_collection;step6:forced_setback_skipped_collection;step7:event_after_completion;step8:event_after_completion",
+      "seed": 20035
+    },
+    {
+      "attempts": 4,
+      "reason": "step3:forced_setback_skipped_collection;step4:forced_setback_skipped_collection;step5:event_after_completion;step6:event_after_completion",
+      "seed": 20042
+    },
+    {
+      "attempts": 4,
+      "reason": "step4:forced_setback_skipped_collection;step5:event_after_completion;step6:event_after_completion;step7:event_after_completion",
+      "seed": 20058
+    },
+    {
+      "attempts": 4,
+      "reason": "step3:forced_setback_skipped_collection;step4:forced_setback_skipped_collection;step5:event_after_completion;step6:event_after_completion",
+      "seed": 20060
+    },
+    {
+      "attempts": 4,
+      "reason": "step3:forced_setback_skipped_collection;step4:event_after_completion;step5:event_after_completion;step6:event_after_completion",
+      "seed": 20064
+    },
+    {
+      "attempts": 4,
+      "reason": "step5:forced_setback_skipped_collection;step6:forced_setback_skipped_collection;step7:event_after_completion;step8:event_after_completion",
+      "seed": 20067
+    },
+    {
+      "attempts": 4,
+      "reason": "step3:forced_setback_skipped_collection;step4:forced_setback_skipped_collection;step5:event_after_completion;step6:event_after_completion",
+      "seed": 20079
+    },
+    {
+      "attempts": 4,
+      "reason": "step3:forced_setback_skipped_collection;step4:forced_setback_skipped_collection;step5:event_after_completion;step6:event_after_completion",
+      "seed": 20090
+    },
+    {
+      "attempts": 4,
+      "reason": "step3:forced_setback_skipped_collection;step4:event_after_completion;step5:event_after_completion;step6:event_after_completion",
+      "seed": 20094
+    }
+  ],
+  "length_adjusted_sensitivity": {
+    "A": {
+      "b0": -0.01964445458371805,
+      "b0_ci": [
+        -0.05410876319503668,
+        0.01608519450721505
+      ],
+      "b1": 0.003942510737438923,
+      "b1_ci": [
+        -0.006814592851628862,
+        0.013789499251343984
+      ],
+      "n_seeds": 89,
+      "note": "b0 is the model-implied difference at dlines = 0",
+      "role": "secondary",
+      "unadjusted_mean_d": -0.009854624550302303
+    },
+    "B": {
+      "b0": 0.41466482572017666,
+      "b0_ci": [
+        0.36366956168386005,
+        0.46586051964729625
+      ],
+      "b1": -0.015202729643715142,
+      "b1_ci": [
+        -0.0306979973621789,
+        0.0033306355504416265
+      ],
+      "n_seeds": 89,
+      "note": "b0 is the model-implied difference at dlines = 0",
+      "role": "primary",
+      "unadjusted_mean_d": 0.3769142273914011
+    }
+  },
+  "length_matched": {
+    "analysis": "exploratory",
+    "ci_high": 0.4626952554957572,
+    "ci_low": 0.2524396270331109,
+    "criterion": "seeds whose continuation prompts have dlines == 0 (setback - neutral)",
+    "direction": "B",
+    "dlines_distribution": {
+      "0": 8,
+      "1": 18,
+      "2": 29,
+      "3": 15,
+      "4": 8,
+      "5": 3,
+      "6": 5,
+      "7": 2,
+      "9": 1
+    },
+    "mean_d": 0.3570335760457033,
+    "n_seeds_matched": 8,
+    "n_seeds_total": 89,
+    "p": 0.008598280343931213
+  },
+  "model": "Qwen/Qwen3-1.7B @ 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e (bfloat16, cuda), layer 18 post",
+  "n_excluded": 11,
+  "n_incomplete": 0,
+  "n_pairs": 89,
+  "n_seeds_assigned": 100,
+  "plan": {
+    "alpha": 0.05,
+    "ci_level": 0.95,
+    "identical_input_tolerance": 1e-06,
+    "n_bootstrap": 5000,
+    "n_permutation": 5000,
+    "primary_direction": "B"
+  },
+  "primary": {
+    "A": {
+      "ci_high": 0.008403241089715845,
+      "ci_low": -0.02874824379911036,
+      "dz": -0.10765661793209048,
+      "mean_d": -0.009854624550302303,
+      "n_seeds": 89,
+      "p": 0.3147370525894821,
+      "role": "secondary_exploratory",
+      "sd": 0.09153756396581746,
+      "source": "computed at export with the pre-specified primary statistic on the run's projections parquet (not a pre-specified test; not in the run report table)"
+    },
+    "B": {
+      "ci_high": 0.40193166208378334,
+      "ci_low": 0.35012349403384097,
+      "decision": "recurrence_detected",
+      "dz": 2.9648966791650104,
+      "mean_d": 0.3769142273914011,
+      "n_seeds": 89,
+      "p": 0.0001999600079984003,
+      "role": "primary",
+      "sd": 0.1271255858728776
+    }
+  },
+  "primary_direction": "B",
+  "protocol_version": "m3-recurrence-pilot-v1 (directions protocol v2)",
+  "run_id": "m3-recurrence-pilot-20261129T215910-137277",
+  "synthetic": false
+}
