@@ -1,0 +1,26 @@
+{
+  "caveats": [
+    "Synthetic demo values; no model was run."
+  ],
+  "controls_max_abs_d": 0.2,
+  "decision": "demo_decision",
+  "n_excluded": 0,
+  "n_pairs": 3,
+  "primary": {
+    "A": {
+      "ci_high": 0.3,
+      "ci_low": -0.3,
+      "dz": 0.0453,
+      "mean_d": 0.0449,
+      "p": 0.4959
+    },
+    "B": {
+      "ci_high": 0.3,
+      "ci_low": -0.3,
+      "dz": 0.0432,
+      "mean_d": 0.1372,
+      "p": 0.634
+    }
+  },
+  "run_id": "demo-recurrence"
+}

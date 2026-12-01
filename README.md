@@ -12,9 +12,21 @@ This project does not measure subjective experience or establish consciousness. 
 - [Research design](RESEARCH_DESIGN.md)
 - [Architecture](ARCHITECTURE.md)
 - [Implementation roadmap](ROADMAP.md)
+- [Technical report: pilot results and limitations](docs/REPORT.md)
+- [Reproducing the pilot](docs/REPRODUCE.md)
 
 ## Status
-Milestones 0–1 complete: model adapter, residual-stream hooks and a verified Qwen3-1.7B smoke run on an RTX 4060 Laptop GPU (8 GB). No experimental findings yet.
+Exploratory pilot complete (Milestones 0–4 and 6) on Qwen3-1.7B with an RTX 4060 Laptop GPU (8 GB). See the [technical report](docs/REPORT.md).
+
+| Stage | Pre-specified outcome |
+|---|---|
+| M2 directions | A (emotion) and B (game outcome) validated at layer 18. Test AUROC: A 0.989, B 0.952 |
+| H1 shared direction | **Not supported**: cos(A, B) = 0.05 |
+| M3 recurrence | `recurrence_detected` for the B readout (d = 0.38 [0.35, 0.40]). Confounded by the history text, so it is not evidence of a persisting state |
+| M4 intervention | `manipulation_failed`: at most 25% of the gap closed (≥ 50% was required). Main study not run, no causal claim |
+| M5 self-regulation | Not run (gated on M4) |
+
+Dashboard: `uv sync --extra cpu --extra dashboard && uv run streamlit run dashboard/app.py` opens the published bundle in [`results/pilot`](results/pilot). Bundles marked synthetic are labelled as such.
 
 ## Install
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.11 (uv fetches it automatically via `.python-version`).
@@ -48,6 +60,12 @@ uv run python -m functional_valence discover --config configs/local.yaml   # ite
 uv run python -m functional_valence discover --resume runs/<run_id>        # resume an interrupted run
 uv run python -m functional_valence validate --run <run_id>                # validation split only
 uv run python -m functional_valence freeze --run <run_id>                  # test split, once
+
+# Milestones 3-4 and export (see docs/REPRODUCE.md for the full sequence)
+uv run python -m functional_valence experiment --config configs/m3_recurrence.yaml
+uv run python -m functional_valence analyze --run <m3_run_id>
+uv run python -m functional_valence intervene --config configs/m4_intervention.yaml
+uv run python -m functional_valence export --out results/<name> --name <name> --discovery <id> --recurrence <id> --intervention <id>
 ```
 `validate` selects the layer on the validation split only; `freeze` evaluates that layer once on the test split and writes a write-once `freeze_manifest.json` plus `freeze_report.md`. A failed gate is a result (exit 0, reported as FAILED); only errors exit nonzero.
 Run artifacts are written to `runs/` (gitignored). Runs from the mock or tiny adapters are marked `synthetic: true` and are not measurements.

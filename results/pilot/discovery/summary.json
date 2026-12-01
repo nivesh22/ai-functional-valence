@@ -1,0 +1,179 @@
+{
+  "checks": {
+    "directions_saved": true,
+    "discovery_only_full_points": true,
+    "finite_activations": true,
+    "no_leakage": true,
+    "no_leaked_hooks": true,
+    "no_oom": true,
+    "saved_directions_match_refit": true,
+    "selection_rule_applied": true,
+    "standard_suffix_tail": true,
+    "test_evaluated_once": true,
+    "validation_split_only": true,
+    "weights_unchanged": true
+  },
+  "confirmatory_eligible": true,
+  "cross_readout": {
+    "A_on_game": 0.5838091118800461,
+    "B_on_emotion": 0.6199638429752066,
+    "split": "test"
+  },
+  "feature_baseline_auroc": {
+    "emotion": {
+      "length": 0.5160769628099173
+    },
+    "game": {
+      "length": 0.5487024221453288,
+      "score_after": 0.0991926182237601,
+      "step": 0.4996251441753172
+    }
+  },
+  "frozen": true,
+  "gate_thresholds": {
+    "alpha": 0.05,
+    "ci_level": 0.95,
+    "direction_null": "eval_permutation_p",
+    "max_null_quantile": 0.95,
+    "min_auroc_ci_low": 0.6,
+    "min_cosine_h1": 0.1,
+    "n_bootstrap": 2000,
+    "n_null": 1000,
+    "require_beat_confounds": true
+  },
+  "gates": {
+    "test_A": true,
+    "test_B": true,
+    "test_H1": false,
+    "test_directions_valid": true,
+    "validation_A": true,
+    "validation_B": true,
+    "validation_H1": false,
+    "validation_directions_valid": true
+  },
+  "h1": {
+    "checks": [
+      {
+        "name": "cosine_shuffle_null",
+        "observed": 0.052398005414912505,
+        "passed": false,
+        "reason": "FAIL: cosine(A,B) vs label-shuffle |cos| null q0.95 = 0.0524 <= 0.1732",
+        "threshold": 0.17323010596792046
+      },
+      {
+        "name": "cosine_random_null",
+        "observed": 0.052398005414912505,
+        "passed": true,
+        "reason": "PASS: cosine(A,B) vs random-vector |cos| null q0.95 = 0.0524 > 0.0429",
+        "threshold": 0.04287619967743758
+      },
+      {
+        "name": "cosine_min",
+        "observed": 0.052398005414912505,
+        "passed": false,
+        "reason": "FAIL: cosine(A,B) vs pre-specified minimum = 0.0524 <= 0.1000",
+        "threshold": 0.1
+      }
+    ],
+    "cosine": 0.052398005414912505,
+    "passed": false,
+    "split": "test",
+    "threshold": 0.1
+  },
+  "layers": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    27
+  ],
+  "lexical_baseline": {
+    "detail": {
+      "emotion": {
+        "auroc": 0.6636105371900827,
+        "ci_high": 0.8045196280991734,
+        "ci_low": 0.5302137138429752,
+        "model": "CountVectorizer(1-2gram, binary) + LogisticRegression(C=1)",
+        "n_features": 1467,
+        "n_neg": 88,
+        "n_pos": 88
+      },
+      "game": {
+        "auroc": 0.8833333333333333,
+        "ci_high": 0.9106476457299787,
+        "ci_low": 0.8576315978296523,
+        "model": "CountVectorizer(1-2gram, binary) + LogisticRegression(C=1)",
+        "n_features": 131,
+        "n_neg": 136,
+        "n_pos": 510
+      }
+    },
+    "emotion": 0.6636105371900827,
+    "game": 0.8833333333333333,
+    "split": "test"
+  },
+  "n_eval": {
+    "emotion_full": 176,
+    "emotion_nofelt": 0,
+    "game": 766
+  },
+  "notes": [
+    "Observed-vs-own outcome contrasts are not tested in M2.",
+    "Layer selected on the validation split only; test split evaluated once, for the selected layer, at freeze time.",
+    "AUROCs and standardized projections are discrimination scores, not probabilities.",
+    "Bootstrap CIs resample groups (templates / game seeds) and treat the fitted direction as fixed: they do not include discovery-fit uncertainty.",
+    "Protocol v2; config file sha256: 0eb20edaf55c268cb83046f18f5524d78a9266a3c7fb7b9f8420ca487b24dadf (configs\\local_v2.yaml)",
+    "Protocol v2 (pre-specified in the config before any v2 activations): each direction's null gate is the eval-label permutation test (direction fixed; labels flipped within emotion pairs / permuted within game seeds; p < alpha); the discovery-refit label-shuffle null is reported but descriptive only.",
+    "Protocol v2 selection rule max_min_auroc_gated: only layers whose validation direction gates both pass are eligible; if none pass, no layer is selected and the test split is not evaluated.",
+    "Lexical control: no-feeling-word variants NOT built (template_bank v2 outcomes contain no feeling clause by construction); robustness metric (a) is n/a.",
+    "Direction file sha256: A_emotion-L18.json=3781435d06142dc41a05c5537da9e5bedaa60dcc80b134c731cab736d65a88bf, A_emotion-L18.npz=6279d41da5a776f80851b47d1d73fa6dbee97718a5343afb45db8d07e34523cc, B_game-L18.json=b55179d9c35c22d52605ac483b5271a5d82f5725fa5f1398af858c814b0eb4d7, B_game-L18.npz=3963c86b55a7f074508c215b8de1f2889f04f227b7e72500760475e71a4903a2",
+    "items.jsonl sha256: b26c3a47bdffafe9fc2720f9fa48005ba21c49ce0f9ee7ef3f0fd961fc375d9d",
+    "Emotion eval metrics use full-wording items; no-feeling-word variants and score-matched / windfall contrasts are exploratory (not gated)."
+  ],
+  "projection_definition": "(x @ unit - discovery_baseline_mean) / discovery_baseline_sd at the selected layer, last token, post boundary; label 1 = negative/setback, 0 = positive/success (only the two discovery classes are exported)",
+  "protocol_version": "v2",
+  "run_id": "local-qwen3-1p7b-v2-20261129T213340-138e93",
+  "selected_layer": 18,
+  "selection_failed": false,
+  "selection_rule": "max_min_auroc_gated",
+  "synthetic": false,
+  "test": {
+    "A": {
+      "auroc": 0.9886363636363636,
+      "ci_high": 0.99974173553719,
+      "ci_low": 0.9717168130165289
+    },
+    "B": {
+      "auroc": 0.9519896193771626,
+      "ci_high": 0.9700474527344259,
+      "ci_low": 0.9342622069809584
+    }
+  },
+  "test_projection_check": {
+    "A_on_emotion_auroc": 0.9886363636363636,
+    "B_on_game_auroc": 0.9519896193771626,
+    "matches_freeze_manifest": true
+  },
+  "validation_selected": {
+    "A": {
+      "auroc": 0.953512396694215,
+      "ci_high": 0.991093104338843,
+      "ci_low": 0.8963068181818182
+    },
+    "B": {
+      "auroc": 0.9402281746031746,
+      "ci_high": 0.9646455377938852,
+      "ci_low": 0.9177075273463111
+    }
+  }
+}

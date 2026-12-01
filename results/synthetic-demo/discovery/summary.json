@@ -1,0 +1,35 @@
+{
+  "confirmatory_eligible": false,
+  "cross_readout": {
+    "A_on_game": 0.5761,
+    "B_on_emotion": null
+  },
+  "gates": {
+    "demo_gate_1": true,
+    "demo_gate_2": false
+  },
+  "h1": {
+    "cosine": 0.2266,
+    "passed": false,
+    "threshold": 0.3
+  },
+  "lexical_baseline": {
+    "emotion": 0.7129,
+    "game": 0.78
+  },
+  "run_id": "demo-discovery",
+  "selected_layer": 6,
+  "selection_failed": false,
+  "test": {
+    "A": {
+      "auroc": 0.5518,
+      "ci_high": 0.6253,
+      "ci_low": 0.4783
+    },
+    "B": {
+      "auroc": 0.6095,
+      "ci_high": 0.6599,
+      "ci_low": 0.5591
+    }
+  }
+}

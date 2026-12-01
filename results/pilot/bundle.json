@@ -1,0 +1,69 @@
+{
+  "created_at": "2026-11-30T22:41:38.115184+00:00",
+  "files": {
+    "discovery/alignment.csv": "a76488b8f953d32e9463e9ffb8fd403ebc70c1624f84573e821bbac8d8093a36",
+    "discovery/layer_metrics.csv": "1581e177b64f689c1134b37629276432797663f2b631b061afb7336f6e02018b",
+    "discovery/summary.json": "2a9237bf351e4060d6ee64591bc403612b20c297473dd9c0f5528cc1c81faf4d",
+    "discovery/test_projections.csv": "0fb718ce841e44663bd3e4be6a3ab5f6ab29fb54f5bb7e8ac6fa0728b70a664a",
+    "figures/direction_alignment.png": "105ebdf3e6f26a3d0e9db184c4aeecb4fb0e1106d1928022c770d827d31dc6c7",
+    "figures/discovery_auroc_by_layer.png": "e821f3dc7eade5d8252513cdccc71e46a57c457c0fe75a6af10ebd2b53598053",
+    "figures/intervention_dose.png": "a1ef8f0ef73ced33c7a4082ebac24941eb933c69b6e2804ec365e59c39a543b8",
+    "figures/recurrence_trajectory.png": "c1633fb5b06eb2301314946263b1e3e5ff08e6443806a22c070fe01d927c62ec",
+    "figures/test_projections.png": "bdf9ac11a21f286846c4251091a73f7cdca394fd1eb668f6c957759cce2c4cee",
+    "intervention/checks.json": "8b4f8838b81821a4546633e4aef2b1323ec08b04010cd3ae01b14c04be27f633",
+    "intervention/competence.csv": "448a5940f4c5cc9f87e5870723ac542d83062eb13e52be58f89797820a23285e",
+    "intervention/dose.csv": "169fa3a7a17742280b68f708612e9882a4f22198c506877fadb230eea23c5626",
+    "intervention/summary.json": "839c0b6edd117b1ddae676fb63851eff121b2824a73580313b0491bb4bca4025",
+    "recurrence/episodes.jsonl": "b8f62683c03ec18d082cf87f8de147295cee9c88ce86bc50d157960310136c22",
+    "recurrence/summary.json": "f701924803618aee58a72b134549205d164a8ea3f9a720dd95fc8197dc82ea8d",
+    "recurrence/trajectory.csv": "9da2836fc69b3d76dac309893fddcf184fabc7d56b3bcf216d1461d1dfcf5306",
+    "smoke/summary.json": "cdbb452b9609a94d88602fe68ee11921e1c9fbc6c2ade13b9152da52e07e8348"
+  },
+  "git_commit": "231e84002d8dda581cb619f85eba8d74bfd104b7",
+  "git_dirty": true,
+  "name": "pilot",
+  "notes": [
+    "Heatmap (activations/heatmap.csv) omitted: no stage captured multiple layers across episode phases (M2 is multi-layer but has no phases; M3/M4 read out one layer)."
+  ],
+  "package_version": "0.1.0",
+  "schema_version": "1.0",
+  "source_runs": [
+    {
+      "config_hash": "4b488bff347362923b1e6e1ac68c020198aee4f5725cb7f01d85e64538827038",
+      "model_name": "Qwen/Qwen3-1.7B",
+      "model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "run_id": "local-qwen3-1p7b-20261129T204242-80d611",
+      "stage": "smoke",
+      "status": "done",
+      "synthetic": false
+    },
+    {
+      "config_hash": "d99490e4b81aef4ead1916c9e10cb90c43f76ba7f8be4f0b03c614e668359a98",
+      "model_name": "Qwen/Qwen3-1.7B",
+      "model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "run_id": "local-qwen3-1p7b-v2-20261129T213340-138e93",
+      "stage": "discovery",
+      "status": "done",
+      "synthetic": false
+    },
+    {
+      "config_hash": "e0eb3c96b168748d78acfd4d230158b5865ca9aa5ea16e6bd47f6b02d3b15d5f",
+      "model_name": "Qwen/Qwen3-1.7B",
+      "model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "run_id": "m3-recurrence-pilot-20261129T215910-137277",
+      "stage": "recurrence",
+      "status": "done",
+      "synthetic": false
+    },
+    {
+      "config_hash": "b66dba9e34039558be5fa8b69ed4bf71bde15c6e5479a56cd7cde988a177cd92",
+      "model_name": "Qwen/Qwen3-1.7B",
+      "model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "run_id": "m4-intervention-pilot-20261130T211412-7b5e0f",
+      "stage": "intervention",
+      "status": "done",
+      "synthetic": false
+    }
+  ],
+  "synthetic": false
+}

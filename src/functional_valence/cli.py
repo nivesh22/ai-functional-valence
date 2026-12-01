@@ -162,6 +162,38 @@ def intervene(
     return 0
 
 
+def export(args: argparse.Namespace) -> int:
+    """Milestone 6: write a sanitized results bundle from finished runs."""
+    from functional_valence.reporting.export import bundle_size_bytes, export_bundle
+
+    try:
+        bm = export_bundle(
+            args.out,
+            name=args.name,
+            smoke_run=args.smoke,
+            discovery_run=args.discovery,
+            recurrence_run=args.recurrence,
+            intervention_run=args.intervention,
+            runs_root=args.runs_root,
+            figures=not args.no_figures,
+        )
+    except Exception as exc:  # noqa: BLE001 - reported to the user with a nonzero exit
+        print(f"export failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    sections = sorted({f.split("/")[0] for f in bm.files if "/" in f})
+    tag = "SYNTHETIC " if bm.synthetic else ""
+    print(
+        f"[{tag}export] {bm.name}: {len(bm.files)} files, "
+        f"{bundle_size_bytes(args.out) / 1024:.1f} KiB -> {args.out}"
+    )
+    print("  sections: " + (", ".join(sections) or "(none)"))
+    for s in bm.source_runs:
+        print(f"  {s.stage}: {s.run_id} (synthetic={s.synthetic}, status={s.status})")
+    for n in bm.notes:
+        print(f"  note: {n}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="functional_valence", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -206,6 +238,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="default all: calibrate -> main -> analyze, stopping per the pre-specified rules",
     )
     p.add_argument("--run", default=None, help="existing intervention run (dir or id)")
+    p = sub.add_parser("export", help="Milestone 6: write a sanitized results bundle")
+    p.add_argument("--out", required=True, help="bundle directory, e.g. results/pilot")
+    p.add_argument("--name", required=True, help="bundle name, e.g. pilot")
+    for stage in ("smoke", "discovery", "recurrence", "intervention"):
+        p.add_argument(f"--{stage}", default=None, metavar="RUN_ID", help=f"{stage} run")
+    p.add_argument("--runs-root", default="runs", help="where to look up run ids")
+    p.add_argument("--no-figures", action="store_true", help="skip PNG figures")
     for name, (milestone, flags) in _STUBS.items():
         p = sub.add_parser(name, help=f"not implemented until Milestone {milestone}")
         for flag in flags:
@@ -221,6 +260,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+    if args.command == "export":
+        return export(args)
     if args.command in ("validate", "freeze"):
         return validate_or_freeze(args.command, args.run, args.runs_dir)
     if args.command == "analyze":

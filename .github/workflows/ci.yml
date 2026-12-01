@@ -16,10 +16,12 @@ jobs:
         with:
           enable-cache: true
       - name: Install (CPU torch)
-        run: uv sync --extra cpu --locked
+        run: uv sync --extra cpu --extra dashboard --locked
       - name: Lint
         run: uv run ruff check .
       - name: Unit tests (no GPU, no downloads)
         run: uv run pytest -m "not gpu" -q
       - name: CPU smoke run (tiny random model, synthetic)
         run: uv run python -m functional_valence smoke --config configs/smoke.yaml
+      - name: Published bundles verify (sha256)
+        run: uv run python -c "from functional_valence.reporting.load import discover_bundles, verify_bundle; bad={str(p): verify_bundle(p) for p in discover_bundles('results')}; bad={k: v for k, v in bad.items() if v}; print(bad or 'all bundles verified'); raise SystemExit(1 if bad else 0)"

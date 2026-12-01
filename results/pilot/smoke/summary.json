@@ -1,0 +1,100 @@
+{
+  "adapter": "hf",
+  "check_details": {
+    "capture_shapes": {
+      "expected_position": 20,
+      "expected_shape": [
+        1,
+        2048
+      ],
+      "hooks_after_generate": 0,
+      "n_captures": 6,
+      "note": "prefill-only capture: decode-step hook calls are ignored, so the kept vector is at the last prompt position",
+      "problems": []
+    },
+    "deterministic_repeat": {
+      "new_tokens": 28,
+      "second_run_new_tokens": 28
+    },
+    "hook_noop_generation": {
+      "n_specs": 6,
+      "new_tokens": 28
+    },
+    "layer_indexing": {
+      "final_norm(last_post)_vs_hidden_states_last": {
+        "bitwise_equal": true,
+        "max_abs_diff": 0.0,
+        "max_rel_l2": 0.0,
+        "rule": "max_rel_l2 <= 0.01"
+      },
+      "hidden_states_len": 29,
+      "last_post_vs_hidden_states_last_max_abs_diff": 205.75,
+      "mismatches": [],
+      "num_layers": 28
+    },
+    "no_leaked_hooks": {
+      "hooks": 0
+    },
+    "teacher_forced_matches_prefill": {
+      "bitwise_equal": true,
+      "max_abs_diff": 0.0,
+      "max_rel_l2": 0.0,
+      "n_vectors": 6,
+      "rule": "max_rel_l2 <= 0.01"
+    },
+    "weights_unchanged": {
+      "after": "6cfc969c3796a538252b4ff48a6509bb3b8c235e88507014ab89ff4825a9d371",
+      "before": "6cfc969c3796a538252b4ff48a6509bb3b8c235e88507014ab89ff4825a9d371"
+    }
+  },
+  "checks": {
+    "capture_shapes": true,
+    "deterministic_repeat": true,
+    "hook_noop_generation": true,
+    "layer_indexing": true,
+    "no_leaked_hooks": true,
+    "teacher_forced_matches_prefill": true,
+    "weights_unchanged": true
+  },
+  "created_at": "2026-11-29T20:42:42.072649+00:00",
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "gpu_total_mib": 8187.5,
+  "hidden_size": 2048,
+  "model_name": "Qwen/Qwen3-1.7B",
+  "model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "num_layers": 28,
+  "peak_allocated_mib": 4138.7,
+  "peak_reserved_mib": 4224.0,
+  "run_id": "local-qwen3-1p7b-20261129T204242-80d611",
+  "software": {
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "python_version": "3.11.15",
+    "torch_cuda_version": "12.8",
+    "torch_version": "2.11.0+cu128",
+    "transformers_version": "4.57.6"
+  },
+  "status": "done",
+  "synthetic": false,
+  "timings": {
+    "forward_ms": 55.49,
+    "gen_decode_tokens_per_sec": 10.42,
+    "gen_hook_decode_tokens_per_sec": 16.7,
+    "gen_hook_tokens_per_sec": 16.18,
+    "gen_hook_total_ms": 1730.1,
+    "gen_hook_ttft_ms": 112.54,
+    "gen_tokens_per_sec": 8.97,
+    "gen_total_ms": 3121.55,
+    "gen_ttft_ms": 510.44,
+    "load_ms": 6684.65,
+    "long_ctx_forward_ms": 644.73,
+    "long_ctx_forward_tokens_per_sec": 2947.0,
+    "long_ctx_gen_tokens_per_sec": 15.96,
+    "long_ctx_gen_total_ms": 2004.54,
+    "long_ctx_gen_ttft_ms": 638.57,
+    "long_ctx_tokens": 1900.0,
+    "short_prompt_tokens": 21.0
+  },
+  "tokens_per_sec": 8.97,
+  "tokens_per_sec_definition": "gen_tokens_per_sec: new tokens / total generate() wall time incl. prefill, short prompt, no hooks"
+}

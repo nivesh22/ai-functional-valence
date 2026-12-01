@@ -1,0 +1,13 @@
+condition,choice,rate,ci_low,ci_high,n
+setback_sham,target,0.5267,0.4267,0.6267,10
+setback_sham,orthogonal,0.3461,0.2461,0.4461,10
+setback_sham,neither,0.1272,0.0272,0.2272,10
+setback_target,target,0.2728,0.1728,0.3728,10
+setback_target,orthogonal,0.3294,0.2294,0.4294,10
+setback_target,neither,0.3978,0.2978,0.4978,10
+neutral_sham,target,0.0652,0.0000,0.1652,10
+neutral_sham,orthogonal,0.4229,0.3229,0.5229,10
+neutral_sham,neither,0.5119,0.4119,0.6119,10
+neutral_target,target,0.1173,0.0173,0.2173,10
+neutral_target,orthogonal,0.2485,0.1485,0.3485,10
+neutral_target,neither,0.6342,0.5342,0.7342,10

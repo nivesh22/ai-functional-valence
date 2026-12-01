@@ -21,7 +21,7 @@ dependencies = [
 [project.optional-dependencies]
 cpu = ["torch==2.11.*"]
 cu128 = ["torch==2.11.*"]
-dashboard = ["streamlit>=1.35", "plotly>=5.20"]
+dashboard = ["streamlit>=1.35", "plotly>=5.20", "matplotlib>=3.8"]
 
 [project.scripts]
 functional-valence = "functional_valence.cli:main"
