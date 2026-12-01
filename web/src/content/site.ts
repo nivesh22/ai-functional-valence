@@ -13,10 +13,11 @@ export interface SiteInfo {
 }
 
 export const site: SiteInfo = {
-  name: "",
-  bio: "",
+  name: "Nivesh Kannan Elangovanraaj",
+  bio:
+    "Nivesh is an analytics professional with eight years of industry experience across healthcare, financial services, and e-commerce, currently pursuing a Master’s in Business Analytics at UCLA Anderson School of Management. His interests lie at the intersection of artificial intelligence, statistical modeling, and business strategy, with a focus on translating complex data into actionable insights and measurable business impact.",
   github: "https://github.com/nivesh22",
-  linkedin: "",
+  linkedin: "https://www.linkedin.com/in/nivesh-elangovanraaj/",
   repoUrl: "https://github.com/nivesh22/ai-functional-valence",
   reportUrl: "https://github.com/nivesh22/ai-functional-valence/blob/main/docs/REPORT.md",
 };
