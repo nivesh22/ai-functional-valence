@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadBundle } from "../src/lib/bundle";
 import { alignmentMatrix, aurocSeries, competenceShape, heatmapPanels, trajectorySeries, trajectorySteps } from "../src/lib/derive";
-import { parseHash, routeHref } from "../src/lib/route";
+import { exploreHref, parseHash, sectionHref } from "../src/lib/route";
 import { defaultBundle, fileUrl, parseIndex } from "../src/lib/source";
 import { sha256Hex } from "../src/lib/verify";
 import { PILOT, RESULTS, SYNTH, fsSource, listFiles } from "./helpers";
@@ -51,11 +51,19 @@ describe("chart derivations on real bundles", () => {
 });
 
 describe("routing and index", () => {
-  it("parses hash routes with a bundle parameter", () => {
-    expect(parseHash("#/replay?bundle=synthetic-demo")).toEqual({ view: "replay", bundle: "synthetic-demo" });
-    expect(parseHash("")).toEqual({ view: "overview", bundle: null });
-    expect(parseHash("#/nope")).toEqual({ view: "overview", bundle: null });
-    expect(routeHref("downloads", "a b")).toBe("#/downloads?bundle=a%20b");
+  it("parses story and appendix hash routes", () => {
+    expect(parseHash("")).toEqual({ page: "story", section: null });
+    expect(parseHash("#/")).toEqual({ page: "story", section: null });
+    expect(parseHash("#/?s=findings")).toEqual({ page: "story", section: "findings" });
+    expect(parseHash("#/?s=bogus")).toEqual({ page: "story", section: null });
+    expect(parseHash("#/explore/replay?bundle=synthetic-demo")).toEqual({ page: "explore", view: "replay", bundle: "synthetic-demo" });
+    expect(parseHash("#/explore")).toEqual({ page: "explore", view: "overview", bundle: null });
+    expect(parseHash("#/explore/nope")).toEqual({ page: "explore", view: "overview", bundle: null });
+    // legacy dashboard links keep working
+    expect(parseHash("#/downloads?bundle=pilot")).toEqual({ page: "explore", view: "downloads", bundle: "pilot" });
+    expect(exploreHref("downloads", "a b")).toBe("#/explore/downloads?bundle=a%20b");
+    expect(sectionHref("rigour")).toBe("#/?s=rigour");
+    expect(parseHash("#/?s=exp2")).toEqual({ page: "story", section: "exp2" });
   });
 
   it("defaults to the non-synthetic bundle and encodes file URLs", () => {

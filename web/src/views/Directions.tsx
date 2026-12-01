@@ -8,7 +8,7 @@ import type { Bundle } from "../lib/bundle";
 import { alignmentMatrix, aurocSeries, directionsOf } from "../lib/derive";
 import { isObject } from "../lib/parse";
 import { fmtCi, fmtNum } from "../lib/status";
-import { DIRECTION_SLOT, seriesColor } from "../theme";
+import { dirColor as roleColor } from "../theme";
 
 const o = (v: unknown) => (isObject(v) ? v : {});
 const numOrNull = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -20,7 +20,7 @@ export function Directions({ bundle }: { bundle: Bundle }) {
     return <NotAvailable what="Direction discovery (M2)" />;
   }
   const sel = numOrNull(d?.selected_layer);
-  const dirColor = (dir: string, i: number) => seriesColor(palette, DIRECTION_SLOT[dir] ?? i + 2);
+  const dirColor = (dir: string, i: number) => roleColor(palette, dir, i + 3);
 
   return (
     <div className="stack">
@@ -116,8 +116,8 @@ function AlignmentChart({ bundle }: { bundle: Bundle }) {
 function ProjectionsChart({ bundle }: { bundle: Bundle }) {
   const { palette } = useChartEnv();
   const rows = bundle.projections ?? [];
-  const neg = palette.series[6] as string; // violet
-  const pos = palette.series[2] as string; // aqua
+  const neg = palette.setback; // warm = negative / setback
+  const pos = palette.neutral; // cool = positive / success
   const labelName = (l: number | null) => (l === 1 ? "negative / setback" : l === 0 ? "positive / success" : `label ${l}`);
   const points: ScatterPoint[] = rows
     .filter((r) => r.proj_A !== null && r.proj_B !== null)
@@ -161,7 +161,7 @@ function DiscoveryDetails({ discovery: d }: { discovery: Record<string, unknown>
     ["game", "B"],
   ];
   const cats = pairs.map(([dom, dir]) => `${dom} (probe ${dir})`);
-  const probeColor = seriesColor(palette, 0);
+  const probeColor = palette.ink;
   const data = pairs.flatMap(([dom, dir], i) => {
     const t = o(test[dir]);
     return [
@@ -203,7 +203,7 @@ function DiscoveryDetails({ discovery: d }: { discovery: Record<string, unknown>
         subtitle="Probe bars carry 95% CIs; the lexical baseline is a bag-of-words classifier on the same items."
         legend={[
           { label: "direction probe (test)", color: probeColor, kind: "rect" },
-          { label: "lexical baseline", color: palette.ink2, kind: "rect" },
+          { label: "lexical baseline", color: palette.sham, kind: "rect" },
         ]}
         table={{
           columns: ["domain", "series", "AUROC", "ci_low", "ci_high"],
@@ -223,7 +223,7 @@ function DiscoveryDetails({ discovery: d }: { discovery: Record<string, unknown>
             categories={cats}
             groups={[
               { label: "direction probe (test)", color: probeColor, kind: "rect" },
-              { label: "lexical baseline", color: palette.ink2, kind: "rect" },
+              { label: "lexical baseline", color: palette.sham, kind: "rect" },
             ]}
             yLabel="AUROC"
             yDomain={[0, 1]}

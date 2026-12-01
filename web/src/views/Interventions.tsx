@@ -92,7 +92,7 @@ function DoseChart({ bundle }: { bundle: Bundle }) {
   const rows = [...(bundle.dose ?? [])].filter((r) => r.k !== null).sort((a, b) => (a.k as number) - (b.k as number));
   const minGap = numOrNull(bundle.intervention?.min_gap_closed);
   const selK = numOrNull(bundle.intervention?.selected_k);
-  const color = seriesColor(palette, 0);
+  const color = palette.dirB;
   const hLines: RefLine[] = [{ value: 0, label: "", kind: "zero" }];
   if (minGap !== null) hLines.push({ value: minGap, label: `pre-specified min_gap_closed = ${fmtNum(minGap)}`, kind: "threshold" });
   const legend: LegendItem[] = [{ label: "fraction of event gap closed (± 95% CI)", color, kind: "line" }];

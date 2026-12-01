@@ -20,41 +20,69 @@ export interface Palette {
   divPos: string;
   wall: string;
   synthetic: string;
+  /** fixed semantic roles used on every figure and in the game replay */
+  setback: string;
+  neutral: string;
+  dirA: string;
+  dirB: string;
+  /** neutral fill for the "sham" / baseline marks */
+  sham: string;
 }
 
 export const PALETTES: Record<ThemeName, Palette> = {
   light: {
     surface: "#ffffff",
-    page: "#f9f9f9",
-    ink: "#191919",
-    ink2: "#666666",
-    grid: "#e7e7e7",
-    axis: "#c2c2c2",
+    page: "#fbfaf7",
+    ink: "#1a1a1a",
+    ink2: "#5f5f5b",
+    grid: "#ebe9e4",
+    axis: "#bdbab3",
     series: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
     divNeg: "#1757ac",
     divMid: "#efefef",
     divPos: "#c43c3d",
-    wall: "#666666",
+    wall: "#8a8a86",
     synthetic: "#b42318",
+    setback: "#d4561c",
+    neutral: "#2370cd",
+    dirA: "#7357d8",
+    dirB: "#00917a",
+    sham: "#8a8a86",
   },
   dark: {
-    surface: "#191919",
-    page: "#0b0b0b",
-    ink: "#efefef",
-    ink2: "#9c9c9c",
-    grid: "#303030",
-    axis: "#474747",
+    surface: "#17181b",
+    page: "#111214",
+    ink: "#ecebe8",
+    ink2: "#a6a5a1",
+    grid: "#2c2d31",
+    axis: "#4a4b50",
     series: ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"],
     divNeg: "#519ced",
     divMid: "#383838",
     divPos: "#eb6263",
-    wall: "#9c9c9c",
+    wall: "#6b6b6b",
     synthetic: "#ff8a80",
+    setback: "#e76624",
+    neutral: "#338ced",
+    dirA: "#9887ef",
+    dirB: "#00a888",
+    sham: "#8a8a8a",
   },
 };
 
-/** Stable colour per direction (entity), never by rank. */
-export const DIRECTION_SLOT: Record<string, number> = { A: 0, B: 1 };
+/** Stable colour per direction (entity), never by rank. A = emotion, B = game. */
+export function dirColor(p: Palette, dir: string, fallbackSlot = 0): string {
+  if (dir === "A") return p.dirA;
+  if (dir === "B") return p.dirB;
+  return seriesColor(p, fallbackSlot);
+}
+
+/** Setback is warm, neutral is cool, everywhere. */
+export function conditionColor(p: Palette, condition: string): string {
+  if (condition === "setback") return p.setback;
+  if (condition === "neutral") return p.neutral;
+  return p.ink2;
+}
 
 export function seriesColor(p: Palette, slot: number): string {
   // never cycle: callers fold beyond 8 series; clamp defensively
@@ -76,6 +104,7 @@ export function useTheme(): { pref: ThemePref; resolved: ThemeName; setPref: (p:
   });
   const [sys, setSys] = useState<ThemeName>(systemTheme);
   useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const on = () => setSys(mq.matches ? "dark" : "light");
     mq.addEventListener("change", on);

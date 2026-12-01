@@ -17,7 +17,7 @@ export function useWidth<T extends HTMLElement>(fallback = 640): [React.RefObjec
   const [w, setW] = useState(fallback);
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver((entries) => {
       const cw = entries[0]?.contentRect.width;
       if (cw) setW((prev) => (Math.abs(cw - prev) > 1 ? Math.floor(cw) : prev));
@@ -144,6 +144,11 @@ export function Watermark({ width, height }: { width: number; height: number }) 
 
 interface FrameProps {
   title: string;
+  /** small label above the title, e.g. "Figure 2" */
+  kicker?: string;
+  /** wide figures break out of the prose column */
+  wide?: boolean;
+  className?: string;
   subtitle?: ReactNode;
   legend?: LegendItem[];
   table: TableSpec;
@@ -152,15 +157,16 @@ interface FrameProps {
 }
 
 /** Chart card: title, synthetic label, legend, chart/table toggle (table = accessible twin). */
-export function ChartFrame({ title, subtitle, legend = [], table, children, footer }: FrameProps) {
+export function ChartFrame({ title, kicker, wide, className, subtitle, legend = [], table, children, footer }: FrameProps) {
   const { synthetic } = useChartEnv();
   const [showTable, setShowTable] = useState(false);
   const [ref, width] = useWidth<HTMLDivElement>();
   const id = useId();
   return (
-    <figure className="chart" aria-labelledby={`${id}-t`}>
+    <figure className={`chart${wide ? " chart-wide" : ""}${className ? ` ${className}` : ""}`} aria-labelledby={`${id}-t`}>
       <div className="chart-head">
         <div>
+          {kicker && <div className="chart-kicker">{kicker}</div>}
           <h3 id={`${id}-t`} className="chart-title">
             {synthetic && <span className="synthetic-prefix">[SYNTHETIC] </span>}
             {title}
@@ -173,7 +179,7 @@ export function ChartFrame({ title, subtitle, legend = [], table, children, foot
           aria-pressed={showTable}
           onClick={() => setShowTable((v) => !v)}
         >
-          {showTable ? "Show chart" : "Show table"}
+          {showTable ? "Show chart" : "Data table"}
         </button>
       </div>
       {synthetic && <SyntheticBadge />}

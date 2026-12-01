@@ -24,6 +24,8 @@ export interface LineSeries {
   /** draw markers only (no connecting line), e.g. test-split points */
   markersOnly?: boolean;
   marker?: "dot" | "diamond";
+  /** de-emphasised context series */
+  faint?: boolean;
 }
 
 export interface RefLine {
@@ -47,6 +49,8 @@ interface Props {
   yLabel?: string;
   xTicks?: Tick[];
   xFormat?: (x: number) => string;
+  yFormat?: (y: number) => string;
+  margin?: Partial<typeof DEFAULT_M>;
   yDomain?: [number, number];
   hLines?: RefLine[];
   vLines?: RefLine[];
@@ -56,12 +60,13 @@ interface Props {
   tooltipExtra?: (x: number) => ReactNode;
 }
 
-const M = { top: 22, right: 20, bottom: 48, left: 60 };
+const DEFAULT_M = { top: 22, right: 20, bottom: 48, left: 60 };
 
 /** Line chart with CI bands / error bars, reference lines, crosshair tooltip and keyboard. */
 export function LineCiChart(props: Props) {
   const { palette } = useChartEnv();
   const { series, width, height = 320, xLabel, yLabel, hLines = [], vLines = [], hBands = [], vBands = [] } = props;
+  const M = { ...DEFAULT_M, ...props.margin };
   const iw = Math.max(120, width - M.left - M.right);
   const ih = height - M.top - M.bottom;
 
@@ -76,7 +81,7 @@ export function LineCiChart(props: Props) {
   const xPad = xMin === xMax ? 1 : (xMax - xMin) * 0.04;
   const x = scaleLinear().domain([xMin - xPad, xMax + xPad]).range([0, iw]);
   const xTicks = props.xTicks ?? x.ticks(Math.min(10, Math.max(2, Math.floor(iw / 70)))).map((v) => ({ value: v, label: props.xFormat ? props.xFormat(v) : fmtTick(v) }));
-  const yTicks = y.ticks(Math.max(3, Math.floor(ih / 50))).map((v) => ({ value: v, label: fmtTick(v) }));
+  const yTicks = y.ticks(Math.max(3, Math.floor(ih / 50))).map((v) => ({ value: v, label: props.yFormat ? props.yFormat(v) : fmtTick(v) }));
 
   const [active, setActive] = useState<number | null>(null);
   const activeX = active === null ? null : xs[active] ?? null;
@@ -166,6 +171,13 @@ export function LineCiChart(props: Props) {
               opacity={0.55}
             />
           ))}
+          {vBands.map((b, i) =>
+            b.label ? (
+              <text key={`vbl${i}`} x={(Math.max(0, x(b.from)) + Math.min(iw, x(b.to))) / 2} y={-8} textAnchor="middle" className="ref-label" fill={palette.ink2}>
+                {b.label}
+              </text>
+            ) : null,
+          )}
           {hBands.map((b, i) => {
             const top = y(Math.max(b.from, b.to));
             const h = Math.max(1, Math.abs(y(b.from) - y(b.to)));
@@ -219,8 +231,8 @@ export function LineCiChart(props: Props) {
                 : null;
             const linePath = !s.markersOnly && pts.length > 1 ? line<CiPoint>().x((p) => x(p.x)).y((p) => y(p.y as number))(pts) : null;
             return (
-              <g key={s.id}>
-                {bandPath && <path d={bandPath} fill={s.color} opacity={0.14} />}
+              <g key={s.id} opacity={s.faint ? 0.55 : 1}>
+                {bandPath && <path d={bandPath} fill={s.color} opacity={s.faint ? 0.1 : 0.16} />}
                 {(mode === "bars" || (mode === "band" && ciPts.length === 1)) &&
                   ciPts.map((p) => (
                     <g key={`e${p.x}`} stroke={s.color} strokeWidth={1.5}>
@@ -229,7 +241,7 @@ export function LineCiChart(props: Props) {
                       <line x1={x(p.x) - 4} x2={x(p.x) + 4} y1={y(p.hi as number)} y2={y(p.hi as number)} />
                     </g>
                   ))}
-                {linePath && <path d={linePath} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />}
+                {linePath && <path d={linePath} fill="none" stroke={s.color} strokeWidth={s.faint ? 1.5 : 2.25} strokeDasharray={s.faint ? "5 4" : undefined} strokeLinejoin="round" strokeLinecap="round" />}
                 {pts.map((p) =>
                   s.marker === "diamond" ? (
                     <path
