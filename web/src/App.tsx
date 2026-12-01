@@ -89,7 +89,7 @@ export function App() {
 
   // titles
   useEffect(() => {
-    if (route.page === "story") document.title = "Does an AI carry a setback forward? · functional-valence pilot";
+    if (route.page === "story") document.title = "Same ending, different journey";
     else {
       const l = VIEWS.find(([v]) => v === route.view)?.[1] ?? "";
       document.title = `${synthetic ? "[SYNTHETIC] " : ""}${l} · Explore the data · functional-valence pilot`;
@@ -114,7 +114,7 @@ export function App() {
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>
         Skip to content
       </a>
-      <TopBar route={route} theme={theme} />
+      <TopBar route={route} theme={theme} storyReady={storyReady} />
       <main id="main" tabIndex={-1}>
         {indexError ? (
           <div className="prose pad-top">
@@ -171,24 +171,27 @@ export function App() {
 }
 
 function StorySkeleton() {
+  // same black stage as the opening hook, so loading does not flash a light page first
   return (
-    <div className="prose pad-top" aria-busy="true">
-      <div className="kicker">AI interpretability · pre-registered pilot</div>
-      <h1 className="hero-title">Does an AI carry a setback forward?</h1>
-      <p className="muted">Loading and verifying the results bundle…</p>
-    </div>
+    <section id="question" className="hook hook-skeleton" aria-busy="true">
+      <p className="sr-only">Loading and verifying the results bundle…</p>
+    </section>
   );
 }
 
-function TopBar({ route, theme }: { route: Route; theme: ReturnType<typeof useTheme> }) {
+function TopBar({ route, theme, storyReady }: { route: Route; theme: ReturnType<typeof useTheme>; storyReady: boolean }) {
   const [progress, setProgress] = useState(0);
   const [current, setCurrent] = useState<Section | null>(null);
+  const [overHero, setOverHero] = useState(route.page === "story");
   const isStory = route.page === "story";
 
   useEffect(() => {
     if (!isStory) return;
     let raf = 0;
     const on = () => {
+      // over the black opening hook the bar stays out of the way until the reader scrolls past it
+      const hero = document.getElementById("question");
+      setOverHero(hero !== null && hero.getBoundingClientRect().bottom > 72);
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const h = document.documentElement;
@@ -210,11 +213,11 @@ function TopBar({ route, theme }: { route: Route; theme: ReturnType<typeof useTh
       window.removeEventListener("scroll", on);
       window.removeEventListener("resize", on);
     };
-  }, [isStory]);
+  }, [isStory, storyReady]);
 
   const dark = theme.resolved === "dark";
   return (
-    <header className="topbar">
+    <header className={`topbar${isStory ? " is-story" : ""}${isStory && overHero ? " is-over-hero" : ""}`}>
       <div className="topbar-inner">
         <a className="brand" href={sectionHref("question")} onClick={() => isStory && scrollToSection(null, true)}>
           <span className="brand-mark" aria-hidden="true" />

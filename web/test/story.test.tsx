@@ -4,7 +4,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import fs from "node:fs";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ChartContext } from "../src/charts/common";
 import { Explore } from "../src/explore/Explore";
 import { loadBundle, type Bundle } from "../src/lib/bundle";
@@ -14,6 +14,10 @@ import { PALETTES } from "../src/theme";
 import { PILOT, SYNTH, enc, fsSource } from "./helpers";
 
 afterEach(cleanup);
+// freeze the opening animation on its final frame so the story renders without a running clock
+beforeEach(() => {
+  window.location.hash = "#/?hook=13";
+});
 
 const readJson = (dir: string, rel: string) => JSON.parse(fs.readFileSync(path.join(dir, ...rel.split("/")), "utf8"));
 
@@ -25,8 +29,8 @@ function renderStory(b: Bundle) {
   );
 }
 
-/** Expected hero values computed independently from the raw bundle files. */
-function expectedHero() {
+/** Expected summary values computed independently from the raw bundle files. */
+function expectedAnswers() {
   const disc = readJson(PILOT, "discovery/summary.json");
   const rec = readJson(PILOT, "recurrence/summary.json");
   const iv = readJson(PILOT, "intervention/summary.json");
@@ -45,14 +49,29 @@ function expectedHero() {
 }
 
 describe("story numbers come from the bundle", () => {
-  it("hero cards show values computed from the pilot bundle files", async () => {
+  it("the three-answer summary in Findings shows values computed from the pilot bundle files", async () => {
     const b = await loadBundle(fsSource(PILOT));
     renderStory(b);
-    const e = expectedHero();
+    const e = expectedAnswers();
     expect(e).toEqual({ angle: "87°", d: "+0.38", gap: "25%", bar: "50%" }); // sanity: the real pilot values
-    expect(screen.getByTestId("hero-big-1").textContent).toBe(e.angle);
-    expect(screen.getByTestId("hero-big-2").textContent).toBe(e.d);
-    expect(screen.getByTestId("hero-big-3").textContent).toBe(`${e.gap} / ${e.bar} needed`);
+    expect(screen.getByTestId("answer-big-1").textContent).toBe(e.angle);
+    expect(screen.getByTestId("answer-big-2").textContent).toBe(e.d);
+    expect(screen.getByTestId("answer-big-3").textContent).toBe(`${e.gap} / ${e.bar} needed`);
+    // the summary sits inside Findings, under its own anchor
+    const answers = document.getElementById("answers") as HTMLElement;
+    expect(answers.closest("#findings")).not.toBeNull();
+    expect(answers.textContent).toContain("Short on time? The three answers");
+    expect(answers.contains(screen.getByTestId("answer-big-1"))).toBe(true);
+  });
+
+  it("the opening hero sets up the question and gives no result numbers away", async () => {
+    const b = await loadBundle(fsSource(PILOT));
+    renderStory(b);
+    const hero = document.getElementById("question") as HTMLElement;
+    expect(hero.querySelector("h1")?.textContent).toBe("Same ending, different journey.");
+    expect(hero.textContent).toContain("Is there any trace of it left inside the model?");
+    for (const n of ["87°", "0.38", "25%", "50%"]) expect(hero.textContent).not.toContain(n);
+    expect(hero.querySelector('a[href="#/?s=answers"]')).not.toBeNull();
   });
 
   it("changing the bundle changes the story (nothing is hard-coded)", async () => {
@@ -64,15 +83,15 @@ describe("story numbers come from the bundle", () => {
       fsSource(PILOT, { "recurrence/summary.json": enc(JSON.stringify(rec)), "intervention/dose.csv": enc(dose) }),
     );
     renderStory(b);
-    expect(screen.getByTestId("hero-big-2").textContent).toBe("+0.51");
-    expect(screen.getByTestId("hero-big-3").textContent).toBe("61% / 50% needed");
+    expect(screen.getByTestId("answer-big-2").textContent).toBe("+0.51");
+    expect(screen.getByTestId("answer-big-3").textContent).toBe("61% / 50% needed");
     expect(document.body.textContent).toContain("across 77 matched games");
   });
 
   it("a missing value drops the number but keeps the sentence", async () => {
     const b = await loadBundle(fsSource(PILOT, { "recurrence/summary.json": null }));
     renderStory(b);
-    expect(screen.queryByTestId("hero-big-2")).toBeNull();
+    expect(screen.queryByTestId("answer-big-2")).toBeNull();
     expect(screen.getByText("After the goal is reached, the setback signal is still elevated.")).toBeTruthy();
     expect(document.body.textContent).toContain("Yes, the signal is still there afterwards.");
   });
