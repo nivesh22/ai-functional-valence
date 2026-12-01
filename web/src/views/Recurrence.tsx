@@ -5,7 +5,7 @@ import type { Bundle } from "../lib/bundle";
 import { directionsOf, trajectorySeries, trajectorySteps } from "../lib/derive";
 import { isObject } from "../lib/parse";
 import { controlsMaxAbsD, fmtNum } from "../lib/status";
-import { DIRECTION_SLOT, seriesColor } from "../theme";
+import { dirColor } from "../theme";
 
 const o = (v: unknown) => (isObject(v) ? v : {});
 
@@ -95,7 +95,7 @@ function TrajectoryChart({ bundle }: { bundle: Bundle }) {
   const series: LineSeries[] = dirs.map((dir, i) => ({
     id: dir,
     label: `direction ${dir}`,
-    color: seriesColor(palette, DIRECTION_SLOT[dir] ?? i + 2),
+    color: dirColor(palette, dir, i + 3),
     ci: "band",
     points: trajectorySeries(rows, dir).map((p) => ({ ...p, note: `${p.step} (${p.phase}), n=${fmtNum(p.n)}` })),
   }));

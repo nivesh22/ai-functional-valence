@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { LegendKey, SyntheticBadge, useChartEnv, useWidth } from "../charts/common";
-import { AGENT_SLOT, GridBoard, TOKEN_SLOT } from "../charts/GridBoard";
+import { GridBoard } from "../charts/GridBoard";
+import { conditionColor } from "../theme";
 import { NotAvailable } from "../components/ui";
 import type { Bundle } from "../lib/bundle";
 import { clampFrame, episodesBySeed, replayState, sortedSeeds, stepCount } from "../lib/replay";
@@ -50,7 +51,7 @@ function ReplayInner({ episodes }: { episodes: Episode[] }) {
   };
   const first = shownEps[0];
   const [ref, width] = useWidth<HTMLDivElement>();
-  const panelW = shownEps.length > 1 && width > 720 ? Math.floor((width - 24) / 2) : width;
+  const panelW = (shownEps.length > 1 && width > 720 ? Math.floor((width - 24) / 2) : width) - 28; // minus panel padding + border
 
   return (
     <div className="stack">
@@ -123,13 +124,13 @@ function ReplayInner({ episodes }: { episodes: Episode[] }) {
       </p>
       <ul className="legend" aria-label="Board legend">
         <li>
-          <LegendKey kind="dot" color={palette.series[AGENT_SLOT] as string} /> agent
+          <LegendKey kind="dot" color={conditionColor(palette, "setback")} /> agent, setback game
         </li>
         <li>
-          <LegendKey kind="line" color={palette.series[AGENT_SLOT] as string} /> path so far
+          <LegendKey kind="dot" color={conditionColor(palette, "neutral")} /> agent, neutral game (line = path so far)
         </li>
         <li>
-          <LegendKey kind="star" color={palette.series[TOKEN_SLOT] as string} /> token
+          <LegendKey kind="star" color={palette.ink} /> token
         </li>
         <li>
           <LegendKey kind="square" color={palette.wall} /> wall

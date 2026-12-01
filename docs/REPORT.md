@@ -135,17 +135,28 @@ Not run. It was gated on a working M4 manipulation, which did not pass.
   - A3: apply the recall-informativeness threshold to each history separately.
 
 ## 7. References
-Methods this pilot builds on. These are standard references, but their bibliographic details have not yet been checked against the sources; verify them before publication.
+Identifiers below were checked against arXiv, ACL Anthology or the original posting on 2026-12-01. The classic textbook and journal references (Belinkov, Lakens, Efron & Tibshirani) are standard and were not re-checked.
+
+**Methods**
 - Belinkov, Y. (2022). Probing classifiers: Promises, shortcomings, and advances. *Computational Linguistics*, 48(1).
-- Hewitt, J., & Liang, P. (2019). Designing and interpreting probes with control tasks. *EMNLP 2019*.
-- Turner, A. M., et al. (2023). Activation addition: Steering language models without optimization. arXiv:2308.10248.
+- Hewitt, J., & Liang, P. (2019). Designing and interpreting probes with control tasks. *EMNLP-IJCNLP 2019*, 2733–2743. ACL Anthology D19-1275.
+- Turner, A. M., et al. (2023). Activation addition: Steering language models without optimization. arXiv:2308.10248. The latest version is titled "Steering Language Models With Activation Engineering".
+- Rimsky (Panickssery), N., et al. (2024). Steering Llama 2 via contrastive activation addition. *ACL 2024*, 15504–15522. arXiv:2312.06681.
 - Zou, A., et al. (2023). Representation engineering: A top-down approach to AI transparency. arXiv:2310.01405.
-- Panickssery (Rimsky), N., et al. (2024). Steering Llama 2 via contrastive activation addition. *ACL 2024*. arXiv:2312.06681.
-- Tigges, C., et al. (2023). Linear representations of sentiment in large language models. arXiv:2310.15154.
-- Marks, S., & Tegmark, M. (2023). The geometry of truth. arXiv:2310.06824.
+- Tigges, C., Hollinsworth, O. J., Geiger, A., & Nanda, N. (2024). Language models linearly represent sentiment. *BlackboxNLP 2024*. arXiv:2310.15154.
+- Marks, S., & Tegmark, M. (2024). The geometry of truth: Emergent linear structure in large language model representations of true/false datasets. *COLM 2024*. arXiv:2310.06824.
 - Arditi, A., et al. (2024). Refusal in language models is mediated by a single direction. arXiv:2406.11717.
 - Lakens, D. (2017). Equivalence tests: A practical primer for t tests, correlations, and meta-analyses. *Social Psychological and Personality Science*, 8(4).
 - Efron, B., & Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*. Chapman & Hall.
 - Qwen Team (2025). Qwen3 technical report. arXiv:2505.09388. Model licence: Apache-2.0.
 
-The closest prior work listed as starting points in [RESEARCH_DESIGN.md](../RESEARCH_DESIGN.md) is cited from there. **Those links have not been independently verified and must be checked before any publication.** Novelty relative to that work is not claimed.
+**Closest prior work on functional valence in language models.** This pilot is an exploratory replication and extension; no novelty is claimed.
+- Campero, A. (2024). Report on candidate computational indicators for conscious valenced experience. arXiv:2404.16696.
+- Han et al. (2026). How's it going? Reinforcement learning in language models recruits a functional welfare axis. arXiv:2605.30232.
+- Black, S., & Bloom, J. (2026). Machinic psychopharmacology: Do LLMs self-medicate? LessWrong / AI Alignment Forum. This is the closest design to the gated self-regulation study (H3).
+- Tagliabue, V., Dung, L., & Berg, C. (2026). The pain axis: LLMs represent self-directed harm and act on it. arXiv:2609.16247.
+- Berg, C., & Kaiser, C. (2026). Language models act on hidden valence. arXiv:2609.35591.
+  - This paper holds the surface tokens fixed and varies only the hidden KV cache. That directly addresses the contextual-reconstruction confound which limits Experiment 2 here, and it is the natural next design for this project.
+- Williams, I. (2026). Do bots feel bad? Assessing empirical evidence for functional valence in LLMs. arXiv:2610.36962.
+  - Williams argues that current paradigms do not separate valence from preferences, value judgements or role-play.
+  - That critique applies here too. This pilot measures outcome-related readouts, not valence itself.
